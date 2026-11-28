@@ -1526,8 +1526,7 @@ tr:hover td{background:#FAFBFC}
     try {
       const { error } = await sb.rpc('update_store_settings', { payload: { categories: newCats } });
       if (error) throw error;
-      if (error) throw error;
-      state.categories = newCats;
+            state.categories = newCats;
       populateCategorySelects();
       renderCategoriesPage();
       closeCategoryModal();
@@ -1549,8 +1548,7 @@ tr:hover td{background:#FAFBFC}
     try {
       const { error } = await sb.rpc('update_store_settings', { payload: { categories: newCats } });
       if (error) throw error;
-      if (error) throw error;
-      state.categories = newCats;
+            state.categories = newCats;
       populateCategorySelects();
       renderCategoriesPage();
       toast('تم حذف القسم ✓');
@@ -1632,7 +1630,6 @@ tr:hover td{background:#FAFBFC}
       const updated = { ...state.districts, [gov]: { ...current, enabled } };
       const { error } = await sb.rpc('update_store_settings', { payload: { districts: updated } });
       if (error) throw error;
-      if (error) throw error;
       state.districts = updated;
       toast(enabled ? 'تم تفعيل المحافظة ✓' : 'تم إخفاء المحافظة ✓');
     } catch(e) {
@@ -1646,7 +1643,6 @@ tr:hover td{background:#FAFBFC}
     const current = state.districts[gov] || { enabled: true, areas: [] };
     const newDistricts = { ...state.districts, [gov]: { ...current, areas: updatedGovList } };
     const { error } = await sb.rpc('update_store_settings', { payload: { districts: newDistricts } });
-    if (error) throw error;
     if (error) throw error;
     state.districts = newDistricts;
   }
@@ -1764,11 +1760,6 @@ tr:hover td{background:#FAFBFC}
     $$('[data-banner-up]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerUp), -1)));
     $$('[data-banner-down]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerDown), 1)));
   }
-    const payload={whatsapp_recipients:newList,updated_at:new Date().toISOString()};
-    if(newActiveId!==undefined)payload.active_recipient_id=newActiveId;
-    const {error}=await sb.rpc('update_store_settings',{payload});
-    if(error)throw error;
-  }
   function openBannerModal(idx){
     state.banners.editingId = (idx === undefined || idx === null) ? null : idx;
     state.banners.uploadedImageUrl = null;
@@ -1915,197 +1906,7 @@ tr:hover td{background:#FAFBFC}
       toast('تعذر التحديث', 'error');
     } finally { hideLoading(); }
   }
-  // ============ BANNERS ============
-  async function loadBannersPage(){
-    await loadSettingsCache();
-    state.banners.data = Array.isArray(state.settings?.banners) ? [...state.settings.banners] : [];
-    renderBannersList();
-  }
-  function renderBannersList(){
-    const c = $('#bannersListContainer');
-    if (!state.banners.data.length) {
-      c.innerHTML = '<div class="empty"><p>لا توجد إعلانات — أضف إعلاناً للبدء</p></div>';
-      return;
-    }
-    c.innerHTML = state.banners.data.map((b, idx) => {
-      const img = (b.image && b.image.startsWith('http')) ? b.image : 'https://via.placeholder.com/120x60?text=?';
-      const enabled = b.enabled !== false;
-      const text = b.text ? escapeHtml(b.text) : '<em style="color:var(--muted)">بدون نص</em>';
-      const link = b.link ? escapeHtml(b.link) : '<em style="color:var(--muted)">بدون رابط</em>';
-      return '<div class="cat-row" style="' + (enabled ? '' : 'opacity:.5') + '">' +
-        '<img class="cat-row-img" src="' + escapeHtml(img) + '" style="width:120px;height:60px" onerror="this.src=\'https://via.placeholder.com/120x60?text=?\'">' +
-        '<div style="flex:1;min-width:0">' +
-          '<div class="cat-row-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + text + '</div>' +
-          '<div class="cell-muted" style="font-size:.75rem;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + link + '</div>' +
-        '</div>' +
-        '<div class="actions-cell">' +
-          '<button class="action-btn toggle" data-banner-up="' + idx + '" title="أعلى"' + (idx === 0 ? ' disabled style="opacity:.3;cursor:not-allowed"' : '') + '><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button>' +
-          '<button class="action-btn toggle" data-banner-down="' + idx + '" title="أسفل"' + (idx === state.banners.data.length - 1 ? ' disabled style="opacity:.3;cursor:not-allowed"' : '') + '><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>' +
-          '<button class="action-btn ' + (enabled ? 'activate' : 'toggle') + '" data-banner-toggle="' + idx + '" title="' + (enabled ? 'إخفاء' : 'إظهار') + '"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>' +
-          '<button class="action-btn edit" data-banner-edit="' + idx + '" title="تعديل"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>' +
-          '<button class="action-btn delete" data-banner-del="' + idx + '" title="حذف"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-    $$('[data-banner-edit]').forEach(b => b.addEventListener('click', () => openBannerModal(Number(b.dataset.bannerEdit))));
-    $$('[data-banner-del]').forEach(b => b.addEventListener('click', () => deleteBanner(Number(b.dataset.bannerDel))));
-    $$('[data-banner-toggle]').forEach(b => b.addEventListener('click', () => toggleBanner(Number(b.dataset.bannerToggle))));
-    $$('[data-banner-up]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerUp), -1)));
-    $$('[data-banner-down]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerDown), 1)));
-  }
-  async function saveBanners(list){
-    const { error } = await sb.rpc('update_store_settings', { payload: { banners: list } });
-    if (error) throw error;
-    state.banners.data = list;
-    state.settings = { ...state.settings, banners: list };
-  }
-  function openBannerModal(idx){
-    state.banners.editingId = (idx === undefined || idx === null) ? null : idx;
-    state.banners.uploadedImageUrl = null;
-    const isEdit = state.banners.editingId !== null;
-    $('#bannerModalTitle').textContent = isEdit ? 'تعديل الإعلان' : 'إضافة إعلان';
-    if (isEdit) {
-      const b = state.banners.data[state.banners.editingId];
-      $('#bannerTextInput').value = b.text || '';
-      $('#bannerLinkInput').value = b.link || '';
-      $('#bannerImageInput').value = b.image || '';
-      updateBannerImagePreview(b.image || '');
-    } else {
-      $('#bannerTextInput').value = '';
-      $('#bannerLinkInput').value = '';
-      $('#bannerImageInput').value = '';
-      updateBannerImagePreview('');
-    }
-    $('#bannerModal').classList.add('show');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeBannerModal(){
-    $('#bannerModal').classList.remove('show');
-    document.body.style.overflow = '';
-    state.banners.editingId = null;
-    state.banners.uploadedImageUrl = null;
-  }
-  function updateBannerImagePreview(url){
-    const wrap = $('#bannerImagePreviewWrap');
-    const img = $('#bannerImagePreview');
-    if (!wrap || !img) return;
-    if (url && typeof url === 'string' && url.startsWith('http')) {
-      img.src = url;
-      wrap.style.display = 'block';
-    } else {
-      img.src = '';
-      wrap.style.display = 'none';
-    }
-  }
-  async function handleBannerImageUpload(e){
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) { toast('الملف ليس صورة','error'); return; }
-    if (file.size > MAX_IMAGE_SIZE) { toast('حجم الصورة كبير (الحد 2MB)','error'); return; }
-    const btn = $('#bannerImageUploadBtn');
-    const origHTML = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = 'جارٍ الرفع...';
-    showLoading();
-    try {
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
-      const fn = 'banners/' + Date.now() + '-' + Math.random().toString(36).substring(2,10) + '.' + ext;
-      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(fn, file, { cacheControl: '3600', upsert: false, contentType: file.type });
-      if (error) throw error;
-      const { data: ud } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(fn);
-      if (ud && ud.publicUrl) {
-        state.banners.uploadedImageUrl = ud.publicUrl;
-        $('#bannerImageInput').value = '';
-        updateBannerImagePreview(ud.publicUrl);
-        toast('تم رفع الصورة ✓');
-      }
-    } catch(err) {
-      console.error(err);
-      toast('تعذر الرفع: ' + (err.message || ''), 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = origHTML;
-      e.target.value = '';
-      hideLoading();
-    }
-  }
-  async function confirmBanner(){
-    const text = $('#bannerTextInput').value.trim();
-    const link = $('#bannerLinkInput').value.trim();
-    const image = state.banners.uploadedImageUrl || $('#bannerImageInput').value.trim() || '';
-    if (!image) { toast('الصورة مطلوبة (ارفع صورة أو الصق رابط)','error'); return; }
-    const newBanner = { image, text: text || '', link: link || '', enabled: true };
-    showLoading();
-    try {
-      const list = [...state.banners.data];
-      if (state.banners.editingId !== null) {
-        const old = list[state.banners.editingId];
-        newBanner.enabled = old.enabled !== false;
-        newBanner.id = old.id || ('b_' + Date.now());
-        list[state.banners.editingId] = newBanner;
-      } else {
-        newBanner.id = 'b_' + Date.now() + '_' + Math.random().toString(36).substring(2,6);
-        list.push(newBanner);
-      }
-      await saveBanners(list);
-      renderBannersList();
-      closeBannerModal();
-      toast('تم الحفظ ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحفظ: ' + (e.message || ''), 'error');
-    } finally { hideLoading(); }
-  }
-  async function deleteBanner(idx){
-    const b = state.banners.data[idx];
-    if (!b) return;
-    if (!confirm('حذف هذا الإعلان؟')) return;
-    const imgPath = extractStoragePath(b.image);
-    if (imgPath && imgPath.startsWith('banners/')) {
-      try { await sb.storage.from(STORAGE_BUCKET).remove([imgPath]); } catch(e) { console.warn('Storage delete:', e); }
-    }
-    showLoading();
-    try {
-      const list = state.banners.data.filter((_, i) => i !== idx);
-      await saveBanners(list);
-      renderBannersList();
-      toast('تم الحذف ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحذف', 'error');
-    } finally { hideLoading(); }
-  }
-  async function toggleBanner(idx){
-    const b = state.banners.data[idx];
-    if (!b) return;
-    showLoading();
-    try {
-      const list = state.banners.data.map((x, i) => i === idx ? { ...x, enabled: x.enabled === false } : x);
-      await saveBanners(list);
-      renderBannersList();
-      toast(b.enabled !== false ? 'تم الإخفاء' : 'تم الإظهار');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر التحديث', 'error');
-    } finally { hideLoading(); }
-  }
-  async function moveBanner(idx, dir){
-    const newIdx = idx + dir;
-    if (newIdx < 0 || newIdx >= state.banners.data.length) return;
-    const list = [...state.banners.data];
-    const tmp = list[idx];
-    list[idx] = list[newIdx];
-    list[newIdx] = tmp;
-    showLoading();
-    try {
-      await saveBanners(list);
-      renderBannersList();
-    } catch(e) {
-      console.error(e);
-      toast('تعذر التحديث', 'error');
-    } finally { hideLoading(); }
-  }
-
+  
   // ============ ORDERS ============
     async function loadOrders(){
     const tbody=$('#ordersTableBody');tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
@@ -2295,7 +2096,7 @@ tr:hover td{background:#FAFBFC}
 
   // ============ ADMINS ============
   async function loadAdmins(){
-    const tbody=$('#adminsTableBody');tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
+    const tbody=$('#adminsTableBody');tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
     try{
       const {data,error}=await sb.from('admin_users').select('*').order('role',{ascending:true}).order('created_at',{ascending:true});
       if(error)throw error;
@@ -2444,7 +2245,7 @@ tr:hover td{background:#FAFBFC}
   // ============ WHATSAPP ============
   // ============ WHATSAPP ============
   async function loadWhatsapp(){
-    const tbody=$('#waTableBody');tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
+    const tbody=$('#waTableBody');tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
     try{
       const {data,error}=await sb.from('store_settings').select('whatsapp_recipients,active_recipient_id').eq('id',1).maybeSingle();
       if(error)throw error;
@@ -2474,9 +2275,7 @@ tr:hover td{background:#FAFBFC}
     $$('[data-disable]').forEach(b=>b.addEventListener('click',()=>toggleWaEnabled(b.dataset.disable,false)));
     $$('[data-edit-wa]').forEach(b=>b.addEventListener('click',()=>editWa(b.dataset.editWa)));
     $$('[data-delete-wa]').forEach(b=>b.addEventListener('click',()=>deleteWa(b.dataset.deleteWa)));
-  }
-  async function saveWaList(newList,newActiveId){
-  }
+    }
   async function saveWaList(newList,newActiveId){
     const payload={whatsapp_recipients:newList,updated_at:new Date().toISOString()};
     if(newActiveId!==undefined)payload.active_recipient_id=newActiveId;
@@ -2620,7 +2419,7 @@ tr:hover td{background:#FAFBFC}
       if (nameInput) payload.store_name = nameInput.value.trim() || 'متجري';
     }
     showLoading();
-         try{
+    try{
       const {data:result, error} = await sb.rpc('update_store_settings', { payload });
       if(error) throw error;
       state.settings = { ...state.settings, ...payload };
