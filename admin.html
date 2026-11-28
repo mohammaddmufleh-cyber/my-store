@@ -1722,7 +1722,7 @@ tr:hover td{background:#FAFBFC}
     } finally { hideLoading(); }
   }
 
-  // ============ BANNERS ============
+    // ============ BANNERS ============
   async function loadBannersPage(){
     await loadSettingsCache();
     state.banners.data = Array.isArray(state.settings?.banners) ? [...state.settings.banners] : [];
@@ -1759,6 +1759,12 @@ tr:hover td{background:#FAFBFC}
     $$('[data-banner-toggle]').forEach(b => b.addEventListener('click', () => toggleBanner(Number(b.dataset.bannerToggle))));
     $$('[data-banner-up]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerUp), -1)));
     $$('[data-banner-down]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerDown), 1)));
+  }
+  async function saveBanners(list){
+    const { error } = await sb.rpc('update_store_settings', { payload: { banners: list } });
+    if (error) throw error;
+    state.banners.data = list;
+    state.settings = { ...state.settings, banners: list };
   }
   function openBannerModal(idx){
     state.banners.editingId = (idx === undefined || idx === null) ? null : idx;
@@ -1906,7 +1912,6 @@ tr:hover td{background:#FAFBFC}
       toast('تعذر التحديث', 'error');
     } finally { hideLoading(); }
   }
-  
   // ============ ORDERS ============
     async function loadOrders(){
     const tbody=$('#ordersTableBody');tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
