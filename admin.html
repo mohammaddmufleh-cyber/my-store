@@ -1938,11 +1938,6 @@ tr:hover td{background:#FAFBFC}
     $$('[data-banner-up]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerUp), -1)));
     $$('[data-banner-down]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerDown), 1)));
   }
-    const payload={whatsapp_recipients:newList,updated_at:new Date().toISOString()};
-    if(newActiveId!==undefined)payload.active_recipient_id=newActiveId;
-    const {error}=await sb.rpc('update_store_settings',{payload});
-    if(error)throw error;
-  }
   function openBannerModal(idx){
     state.banners.editingId = (idx === undefined || idx === null) ? null : idx;
     state.banners.uploadedImageUrl = null;
