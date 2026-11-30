@@ -1986,10 +1986,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     const freeShip = threshold > 0 && subtotal >= threshold;
     const actualFee = freeShip ? 0 : (isCod ? codFee : 0);
 
-    const feeRow = $('#deliveryFeeRow');
-    if (feeRow && threshold > 0 && !isPickup && !isCod) {
-      // لا يظهر
-    }
+
 
     const total = subtotal + actualFee;
     const tt = $('#coTotal'); if (tt) tt.textContent = formatPrice(total);
