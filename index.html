@@ -1981,8 +1981,42 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 
     const subtotal = state.cart.reduce((sum,i)=>sum+i.price*i.qty, 0);
     const st = $('#coSubtotal'); if (st) st.textContent = formatPrice(subtotal);
-    const total = subtotal + (isCod ? codFee : 0);
+
+    const threshold = Number(s.free_shipping_threshold || 0);
+    const freeShip = threshold > 0 && subtotal >= threshold;
+    const actualFee = freeShip ? 0 : (isCod ? codFee : 0);
+
+    const feeRow = $('#deliveryFeeRow');
+    if (feeRow && threshold > 0 && !isPickup && !isCod) {
+      // لا يظهر
+    }
+
+    const total = subtotal + actualFee;
     const tt = $('#coTotal'); if (tt) tt.textContent = formatPrice(total);
+
+    // شريط "الشحن المجاني"
+    let shipBar = document.getElementById('freeShippingBar');
+    if (threshold > 0 && !isPickup) {
+      if (!shipBar) {
+        shipBar = document.createElement('div');
+        shipBar.id = 'freeShippingBar';
+        shipBar.style.cssText = 'padding:10px 14px;border-radius:8px;font-size:.85rem;font-weight:600;margin-bottom:8px;text-align:center';
+        const form = document.getElementById('checkoutForm');
+        if (form && st && st.parentElement) st.parentElement.insertAdjacentElement('beforebegin', shipBar);
+      }
+      if (freeShip) {
+        shipBar.style.background = '#D1FAE5';
+        shipBar.style.color = '#065F46';
+        shipBar.innerHTML = '🎉 مبروك! شحن مجاني';
+      } else {
+        const remaining = threshold - subtotal;
+        shipBar.style.background = '#FEF3C7';
+        shipBar.style.color = '#92400E';
+        shipBar.innerHTML = '🚚 أضف ' + formatPrice(remaining) + ' للحصول على شحن مجاني';
+      }
+    } else if (shipBar) {
+      shipBar.remove();
+    }
   }
 
   // ===== MAP =====
@@ -2184,8 +2218,11 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     if (!isCod && !isPickup) { toast('اختر طريقة الدفع','error'); return; }
     const paymentMethod = isCod ? 'cod' : 'pickup';
 
-    const codFee = isCod ? Number(s.cod_delivery_fee || 0) : 0;
+    const codFeeRaw = isCod ? Number(s.cod_delivery_fee || 0) : 0;
     const subtotal = state.cart.reduce((sum,i)=>sum+i.price*i.qty, 0);
+    const threshold = Number(s.free_shipping_threshold || 0);
+    const freeShip = threshold > 0 && subtotal >= threshold;
+    const codFee = freeShip ? 0 : codFeeRaw;
     const total = subtotal + codFee;
 
     const lat = $('#coLat').value ? Number($('#coLat').value) : null;
@@ -2245,6 +2282,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
       if (notes) msg += '*ملاحظات:* ' + notes + '\n';
       msg += '\n*طريقة الدفع:* ' + (isCod ? 'كاش عند التوصيل' : 'استلام شخصي') + '\n';
       if (isCod && codFee > 0) msg += '*أجور التوصيل:* ' + formatPrice(codFee) + '\n';
+      else if (isCod && freeShip) msg += '*أجور التوصيل:* مجاني 🎉\n';
       msg += '\n*المنتجات:*\n';
       state.cart.forEach((i,n) => {
         msg += (n+1) + '. ' + i.name + (i.size?' - '+i.size:'') + (i.color?' - '+i.color:'') + ' × ' + i.qty + ' = ' + formatPrice(i.price*i.qty) + '\n';
