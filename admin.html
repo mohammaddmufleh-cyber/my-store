@@ -1062,7 +1062,6 @@ tr:hover td{background:#FAFBFC}
       } catch(e) { console.warn('Poll:', e); }
     }, 30000);
   }
-
   function showLoading(){$('#loadingOverlay').classList.add('show')}
   function hideLoading(){$('#loadingOverlay').classList.remove('show')}
   function generateFileName(file){const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';return`products/${Date.now()}-${Math.random().toString(36).substring(2,10)}.${ext}`}
@@ -1938,6 +1937,12 @@ tr:hover td{background:#FAFBFC}
     $$('[data-banner-up]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerUp), -1)));
     $$('[data-banner-down]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerDown), 1)));
   }
+    async function saveBanners(list){
+    const { error } = await sb.rpc('update_store_settings', { payload: { banners: list } });
+    if (error) throw error;
+    state.banners.data = list;
+    state.settings = { ...state.settings, banners: list };
+  }
   function openBannerModal(idx){
     state.banners.editingId = (idx === undefined || idx === null) ? null : idx;
     state.banners.uploadedImageUrl = null;
@@ -2121,6 +2126,12 @@ tr:hover td{background:#FAFBFC}
     $$('[data-banner-toggle]').forEach(b => b.addEventListener('click', () => toggleBanner(Number(b.dataset.bannerToggle))));
     $$('[data-banner-up]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerUp), -1)));
    $$('[data-banner-down]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerDown), 1)));
+  }
+    async function saveBanners(list){
+    const { error } = await sb.rpc('update_store_settings', { payload: { banners: list } });
+    if (error) throw error;
+    state.banners.data = list;
+    state.settings = { ...state.settings, banners: list };
   }
   function openBannerModal(idx){
     state.banners.editingId = (idx === undefined || idx === null) ? null : idx;
