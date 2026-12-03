@@ -304,7 +304,6 @@ tr:hover td{background:#FAFBFC}
 @media(max-width:768px){.form-grid,.form-grid.three{grid-template-columns:1fr}.modal-overlay{padding:0}.modal-box{border-radius:0;min-height:100vh}.modal-header,.modal-footer{border-radius:0}.modal-body{max-height:none}.topbar h1{font-size:1.4rem}.dynamic-item{flex-wrap:wrap}.review-card{margin:12px 16px}}
 
 </style>
-</head>
 <body>
 <div id="loginScreen">
   <div class="login-card">
@@ -848,7 +847,7 @@ tr:hover td{background:#FAFBFC}
 <script>
 (function() {
   'use strict';
-  const ADMIN_VERSION = 'v11-owner-full';
+  const ADMIN_VERSION = 'v12-final';
   console.log('[ADMIN] Version:', ADMIN_VERSION);
 
   const SUPABASE_URL = 'https://smjrowqoxoxsvikjdpay.supabase.co';
@@ -860,7 +859,6 @@ tr:hover td{background:#FAFBFC}
   const $ = (s,r=document) => r.querySelector(s);
   const $$ = (s,r=document) => [...r.querySelectorAll(s)];
 
-  // Syria governorates (fixed) — districts editable from admin
   const SYRIA_GOVERNORATES = ['دمشق','ريف دمشق','درعا','حلب','حمص','حماة','اللاذقية','طرطوس','إدلب','دير الزور','الرقة','الحسكة','السويداء','القنيطرة'];
 
   const DEFAULT_CATEGORIES = [
@@ -874,7 +872,7 @@ tr:hover td{background:#FAFBFC}
     settings: null,
     products: { page:0, pageSize:PAGE_SIZE, total:0, search:'', category:'', status:'', data:[] },
     categories: [],
-    districts: {}, // { 'درعا': ['حي1','حي2',...], ... }
+    districts: {},
     currentDistrictGov: null,
     orders: { page:0, pageSize:PAGE_SIZE, total:0, search:'', status:'', payment:'', data:[], detail:null },
     reviews: { tab:'pending', all:[], counts:{pending:0,approved:0,rejected:0} },
@@ -904,126 +902,28 @@ tr:hover td{background:#FAFBFC}
     const out = {};
     Object.keys(d).forEach(gov => {
       const v = d[gov];
-      if (Array.isArray(v)) {
-        out[gov] = { enabled: true, areas: v };
-      } else if (v && typeof v === 'object') {
-        out[gov] = {
-          enabled: v.enabled !== false,
-          areas: Array.isArray(v.areas) ? v.areas : []
-        };
+      if (Array.isArray(v)) { out[gov] = { enabled: true, areas: v }; }
+      else if (v && typeof v === 'object') {
+        out[gov] = { enabled: v.enabled !== false, areas: Array.isArray(v.areas) ? v.areas : [] };
       }
     });
     return out;
   }
   function normalizeArabicClient(s){if(!s)return'';return s.toLowerCase().replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
-    function playNotificationSound(){
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, now);
-      osc.frequency.setValueAtTime(1100, now + 0.15);
-      gain.gain.setValueAtTime(0.35, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-      osc.start(now);
-      osc.stop(now + 0.5);
-    } catch(e) { console.warn('Audio:', e); }
-  }
-  function startOrderPolling(){
-    if (window._orderPollInterval) clearInterval(window._orderPollInterval);
-    window._orderPollInterval = setInterval(async () => {
-      try {
-        const { count } = await sb.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'pending');
-        const current = count || 0;
-        if (state.lastPendingCount !== null && current > state.lastPendingCount) {
-          const diff = current - state.lastPendingCount;
-          playNotificationSound();
-          toast('🔔 ' + diff + ' طلب جديد!', 'success');
-          if (state.currentPage === 'orders') loadOrders();
-        }
-        state.lastPendingCount = current;
-        const badge = document.getElementById('navOrdersCount');
-        if (badge) {
-          if (current > 0) { badge.textContent = current; badge.classList.add('show'); }
-          else { badge.classList.remove('show'); }
-        }
-      } catch(e) { console.warn('Poll:', e); }
-    }, 30000);
-  }
-  
-  
-  function exportToCSV(filename, rows, headers) {
-    if (!rows || !rows.length) { toast('لا توجد بيانات للتصدير', 'error'); return; }
-    const esc = (val) => {
-      if (val === null || val === undefined) return '';
-      const s = String(val).replace(/"/g, '""');
-      return /[",\n\r]/.test(s) ? '"' + s + '"' : s;
-    };
-    const lines = [];
-    lines.push(headers.map(esc).join(','));
-    rows.forEach(r => lines.push(r.map(esc).join(',')));
-    const csv = '\uFEFF' + lines.join('\r\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('تم تصدير ' + rows.length + ' صف ✓');
-  }
-  async function exportOrdersCSV() {
-    try {
-      showLoading();
-      let q = sb.from('orders').select('*');
-      if (state.orders.status) q = q.eq('status', state.orders.status);
-      if (state.orders.payment) q = q.eq('payment_method', state.orders.payment);
-      const { data, error } = await q.order('created_at', { ascending: false });
-      if (error) throw error;
-      const headers = ['رقم الطلب', 'التاريخ', 'الاسم', 'الهاتف', 'المحافظة', 'الحي', 'العنوان', 'طريقة الدفع', 'الإجمالي', 'الحالة'];
-      const rows = (data || []).map(o => [
-        o.order_number || '',
-        new Date(o.created_at).toLocaleString('ar-EG'),
-        o.customer_name || '',
-        o.customer_phone ? ((o.country_code || '') + ' ' + o.customer_phone) : '',
-        o.city || '',
-        o.district || '',
-        o.customer_address || '',
-        o.payment_method === 'pickup' ? 'استلام شخصي' : 'كاش عند التوصيل',
-        Number(o.total || 0),
-        getStatusLabel(o.status)
-      ]);
-      exportToCSV('orders-' + new Date().toISOString().slice(0,10) + '.csv', rows, headers);
-    } catch(e) { console.error(e); toast('تعذر التصدير', 'error'); }
-    finally { hideLoading(); }
-  }
-  async function exportProductsCSV() {
-    try {
-      showLoading();
-      const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
-      if (error) throw error;
-      const headers = ['الاسم', 'الفئة', 'السعر', 'السعر قبل الخصم', 'المخزون', 'الحالة', 'المشاهدات', 'التقييم', 'عدد التقييمات'];
-      const rows = (data || []).map(p => [
-        p.name || '',
-        p.category || '',
-        Number(p.price || 0),
-        p.compare_at_price ? Number(p.compare_at_price) : '',
-        p.in_stock !== false ? 'متوفر' : 'نفد',
-        p.is_active !== false ? 'نشط' : 'مخفي',
-        Number(p.views || 0),
-        Number(p.rating_avg || 0).toFixed(1),
-        Number(p.rating_count || 0)
-      ]);
-      exportToCSV('products-' + new Date().toISOString().slice(0,10) + '.csv', rows, headers);
-    } catch(e) { console.error(e); toast('تعذر التصدير', 'error'); }
-    finally { hideLoading(); }
-  }
+  function showLoading(){$('#loadingOverlay').classList.add('show')}
+  function hideLoading(){$('#loadingOverlay').classList.remove('show')}
+  function generateFileName(file){const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';return`products/${Date.now()}-${Math.random().toString(36).substring(2,10)}.${ext}`}
+  function extractStoragePath(url){if(!url||typeof url!=='string')return null;const marker='/'+STORAGE_BUCKET+'/';const idx=url.indexOf(marker);if(idx===-1)return null;return url.substring(idx+marker.length).split('?')[0]||null}
+  function getProductUrl(id){const url=new URL(window.location.origin+'/');url.searchParams.set('product',id);return url.toString()}
+  function openProductInStore(id){const url=getProductUrl(id);const w=window.open(url,'_blank','noopener,noreferrer');if(!w)window.location.href=url}
+  function getStatusLabel(s){const m={pending:'قيد المراجعة',confirmed:'تم التأكيد',shipped:'تم الشحن',delivered:'تم التسليم',cancelled:'ملغى'};return m[s]||s}
+  function getStatusBadgeClass(s){const m={pending:'badge-warning',confirmed:'badge-info',shipped:'badge-purple',delivered:'badge-success',cancelled:'badge-danger'};return m[s]||'badge-gray'}
+  function getPaymentLabel(p){return p==='pickup'?'استلام شخصي':'دفع عند الاستلام'}
+  function getPaymentBadgeClass(p){return p==='pickup'?'pickup':'cod'}
+
+  function openLightbox(url){if(!url)return;$('#lightboxImg').src=url;$('#imageLightbox').classList.add('show');document.body.style.overflow='hidden'}
+  function closeLightbox(){$('#imageLightbox').classList.remove('show');$('#lightboxImg').src='';document.body.style.overflow=''}
+
   function playNotificationSound(){
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1062,20 +962,67 @@ tr:hover td{background:#FAFBFC}
       } catch(e) { console.warn('Poll:', e); }
     }, 30000);
   }
-  function showLoading(){$('#loadingOverlay').classList.add('show')}
-  function hideLoading(){$('#loadingOverlay').classList.remove('show')}
-  function generateFileName(file){const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';return`products/${Date.now()}-${Math.random().toString(36).substring(2,10)}.${ext}`}
-  function extractStoragePath(url){if(!url||typeof url!=='string')return null;const marker='/'+STORAGE_BUCKET+'/';const idx=url.indexOf(marker);if(idx===-1)return null;return url.substring(idx+marker.length).split('?')[0]||null}  function getProductUrl(id){const url=new URL(window.location.origin+'/');url.searchParams.set('product',id);return url.toString()}
-  function openProductInStore(id){const url=getProductUrl(id);const w=window.open(url,'_blank','noopener,noreferrer');if(!w)window.location.href=url}
-  function getStatusLabel(s){const m={pending:'قيد المراجعة',confirmed:'تم التأكيد',shipped:'تم الشحن',delivered:'تم التسليم',cancelled:'ملغى'};return m[s]||s}
-  function getStatusBadgeClass(s){const m={pending:'badge-warning',confirmed:'badge-info',shipped:'badge-purple',delivered:'badge-success',cancelled:'badge-danger'};return m[s]||'badge-gray'}
-  function getPaymentLabel(p){return p==='pickup'?'استلام شخصي':'دفع عند الاستلام'}
-  function getPaymentBadgeClass(p){return p==='pickup'?'pickup':'cod'}
 
-  function openLightbox(url){if(!url)return;$('#lightboxImg').src=url;$('#imageLightbox').classList.add('show');document.body.style.overflow='hidden'}
-  function closeLightbox(){$('#imageLightbox').classList.remove('show');$('#lightboxImg').src='';document.body.style.overflow=''}
+  function exportToCSV(filename, rows, headers) {
+    if (!rows || !rows.length) { toast('لا توجد بيانات للتصدير', 'error'); return; }
+    const esc = (val) => {
+      if (val === null || val === undefined) return '';
+      const s = String(val).replace(/"/g, '""');
+      return /[",\n\r]/.test(s) ? '"' + s + '"' : s;
+    };
+    const lines = [];
+    lines.push(headers.map(esc).join(','));
+    rows.forEach(r => lines.push(r.map(esc).join(',')));
+    const csv = '\uFEFF' + lines.join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('تم تصدير ' + rows.length + ' صف ✓');
+  }
+  async function exportOrdersCSV() {
+    try {
+      showLoading();
+      let q = sb.from('orders').select('*');
+      if (state.orders.status) q = q.eq('status', state.orders.status);
+      if (state.orders.payment) q = q.eq('payment_method', state.orders.payment);
+      const { data, error } = await q.order('created_at', { ascending: false });
+      if (error) throw error;
+      const headers = ['رقم الطلب', 'التاريخ', 'الاسم', 'الهاتف', 'المحافظة', 'الحي', 'العنوان', 'طريقة الدفع', 'الإجمالي', 'الحالة'];
+      const rows = (data || []).map(o => [
+        o.order_number || '', new Date(o.created_at).toLocaleString('ar-EG'), o.customer_name || '',
+        o.customer_phone ? ((o.country_code || '') + ' ' + o.customer_phone) : '',
+        o.city || '', o.district || '', o.customer_address || '',
+        o.payment_method === 'pickup' ? 'استلام شخصي' : 'كاش عند التوصيل',
+        Number(o.total || 0), getStatusLabel(o.status)
+      ]);
+      exportToCSV('orders-' + new Date().toISOString().slice(0,10) + '.csv', rows, headers);
+    } catch(e) { console.error(e); toast('تعذر التصدير', 'error'); }
+    finally { hideLoading(); }
+  }
+  async function exportProductsCSV() {
+    try {
+      showLoading();
+      const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
+      if (error) throw error;
+      const headers = ['الاسم', 'الفئة', 'السعر', 'السعر قبل الخصم', 'المخزون', 'الحالة', 'المشاهدات', 'التقييم', 'عدد التقييمات'];
+      const rows = (data || []).map(p => [
+        p.name || '', p.category || '', Number(p.price || 0),
+        p.compare_at_price ? Number(p.compare_at_price) : '',
+        p.in_stock !== false ? 'متوفر' : 'نفد',
+        p.is_active !== false ? 'نشط' : 'مخفي',
+        Number(p.views || 0), Number(p.rating_avg || 0).toFixed(1), Number(p.rating_count || 0)
+      ]);
+      exportToCSV('products-' + new Date().toISOString().slice(0,10) + '.csv', rows, headers);
+    } catch(e) { console.error(e); toast('تعذر التصدير', 'error'); }
+    finally { hideLoading(); }
+  }
 
-  // ============ OWNER VISIBILITY ============
   function applyOwnerVisibility(){
     $$('.owner-only').forEach(el => {
       if (state.isOwner) { el.classList.remove('owner-only'); el.style.display = ''; }
@@ -1103,7 +1050,6 @@ tr:hover td{background:#FAFBFC}
     if (resetAll) resetAll.style.display = state.isOwner ? '' : 'none';
   }
 
-  // ============ AUTH ============
   async function checkSession(){
     try{
       const {data:{session}}=await sb.auth.getSession();
@@ -1111,10 +1057,7 @@ tr:hover td{background:#FAFBFC}
       const {data:isAdmin,error}=await sb.rpc('is_admin');
       if(error||!isAdmin){await sb.auth.signOut();showLoginScreen();showLoginError('هذا الحساب ليس لديه صلاحيات الإدارة');return}
       state.user=session.user;
-      try{
-        const {data:o}=await sb.rpc('is_owner');
-        state.isOwner = (o === true);
-      }catch(e){ state.isOwner=false; }
+      try{ const {data:o}=await sb.rpc('is_owner'); state.isOwner = (o === true); }catch(e){ state.isOwner=false; }
       try{
         const {data:adminRow}=await sb.from('admin_users').select('role,assigned_categories').eq('user_id',session.user.id).maybeSingle();
         state.myCategories = adminRow?.assigned_categories ?? null;
@@ -1149,10 +1092,7 @@ tr:hover td{background:#FAFBFC}
       const {data:isAdmin}=await sb.rpc('is_admin');
       if(!isAdmin){await sb.auth.signOut();showLoginError('هذا الحساب ليس لديه صلاحيات الإدارة');return}
       state.user=data.user;
-      try{
-        const {data:o}=await sb.rpc('is_owner');
-        state.isOwner = (o === true);
-      }catch(e){ state.isOwner=false; }
+      try{ const {data:o}=await sb.rpc('is_owner'); state.isOwner = (o === true); }catch(e){ state.isOwner=false; }
       try{
         const {data:adminRow}=await sb.from('admin_users').select('role,assigned_categories').eq('user_id',data.user.id).maybeSingle();
         state.myCategories = adminRow?.assigned_categories ?? null;
@@ -1173,25 +1113,20 @@ tr:hover td{background:#FAFBFC}
       let po = 0, pr = 0;
       const isLimited = !state.isOwner && !state.isGeneralAdmin;
       const allowed = Array.isArray(state.myCategories) ? state.myCategories : [];
-
       if (isLimited) {
         if (allowed.length > 0) {
           const {data: allowedProds} = await sb.from('products').select('id').in('category', allowed);
           const allowedIds = new Set((allowedProds||[]).map(p => p.id));
-
           const {data: pendingOrders} = await sb.from('orders').select('id,items').eq('status','pending');
           po = (pendingOrders||[]).filter(o => (o.items||[]).some(it => allowedIds.has(it.id))).length;
-
           const {data: pendingReviews} = await sb.from('reviews').select('product_id').eq('status','pending');
           pr = (pendingReviews||[]).filter(r => allowedIds.has(r.product_id)).length;
         }
       } else {
         const {count:orderCnt}=await sb.from('orders').select('*',{count:'exact',head:true}).eq('status','pending');
         const {count:reviewCnt}=await sb.from('reviews').select('*',{count:'exact',head:true}).eq('status','pending');
-        po = orderCnt || 0;
-        pr = reviewCnt || 0;
+        po = orderCnt || 0; pr = reviewCnt || 0;
       }
-
       const oc=$('#navOrdersCount'),rc=$('#navReviewsCount');
       if(oc){ if(po>0){oc.textContent=po;oc.classList.add('show')}else oc.classList.remove('show'); }
       if(rc){ if(pr>0){rc.textContent=pr;rc.classList.add('show')}else rc.classList.remove('show'); }
@@ -1246,18 +1181,14 @@ tr:hover td{background:#FAFBFC}
     $('#sidebar').classList.remove('open');
   }
 
-  // ============ SETTINGS CACHE ============
   async function loadSettingsCache(){
     const {data,error}=await sb.from('store_settings').select('*').eq('id',1).maybeSingle();
     if(error){console.error('loadSettingsCache:',error);return null}
     state.settings=data;
-    // Categories
     let cats = data?.categories;
     if(!Array.isArray(cats) || !cats.length){ cats = DEFAULT_CATEGORIES; }
-    // normalize: strings or objects
     state.categories = cats.map(c => typeof c === 'string' ? { name:c, image:'' } : c);
-    // Districts
-        state.districts = normalizeDistrictsAdmin(data?.districts);
+    state.districts = normalizeDistrictsAdmin(data?.districts);
     return data;
   }
 
@@ -1275,8 +1206,7 @@ tr:hover td{background:#FAFBFC}
     const pf = $('#productsCategoryFilter');
     if (pf) {
       const current = pf.value;
-      pf.innerHTML = '<option value="">كل الفئات</option>' +
-        visibleCats.map(c => '<option value="'+escapeHtml(c.name)+'">'+escapeHtml(c.name)+'</option>').join('');
+      pf.innerHTML = '<option value="">كل الفئات</option>' + visibleCats.map(c => '<option value="'+escapeHtml(c.name)+'">'+escapeHtml(c.name)+'</option>').join('');
       if (current && visibleCats.find(c => c.name === current)) pf.value = current;
     }
     const pfc = $('#pfCategory');
@@ -1285,25 +1215,21 @@ tr:hover td{background:#FAFBFC}
     }
   }
 
-  // ============ DASHBOARD ============
   async function loadDashboardStats(){
     try{
       await loadSettingsCache();
       const isLimited = !state.isOwner && !state.isGeneralAdmin;
       const allowed = Array.isArray(state.myCategories) ? state.myCategories : [];
-
       if(isLimited && allowed.length===0){
-        $('#statProducts').textContent='0';
-        $('#statOrders').textContent='0';
-        $('#statViews').textContent='0';
+        $('#statProducts').textContent='0';$('#statOrders').textContent='0';$('#statViews').textContent='0';
         return;
       }
-
       let pq = sb.from('products').select('*',{count:'exact',head:true}).eq('is_active',true);
       if(isLimited) pq = pq.in('category', allowed);
       const {count:pc}=await pq;
       $('#statProducts').textContent=fmtNum(pc||0);
-       if (state.isOwner || state.isGeneralAdmin) {
+
+      if (state.isOwner || state.isGeneralAdmin) {
         try {
           let lq = sb.from('products').select('id,name,is_active').eq('in_stock', false);
           if (isLimited) lq = lq.in('category', allowed);
@@ -1311,9 +1237,7 @@ tr:hover td{background:#FAFBFC}
           if (outOfStock && outOfStock.length > 0) {
             const visible = outOfStock.filter(p => p.is_active !== false);
             if (visible.length > 0) {
-              setTimeout(() => {
-                toast('⚠️ ' + visible.length + ' منتج نفد من المخزون', 'error');
-              }, 1000);
+              setTimeout(() => { toast('⚠️ ' + visible.length + ' منتج نفد من المخزون', 'error'); }, 1000);
             }
           }
         } catch(e) { console.warn('Stock check:', e); }
@@ -1332,7 +1256,6 @@ tr:hover td{background:#FAFBFC}
         const {count:orderCnt}=await sb.from('orders').select('*',{count:'exact',head:true});
         oc=orderCnt||0;
       }
-
       $('#statOrders').textContent=fmtNum(oc);
       $('#statViews').textContent=fmtNum(tv);
 
@@ -1341,11 +1264,7 @@ tr:hover td{background:#FAFBFC}
         const cutoff=settings?.revenue_count_from||'1970-01-01';
         const {data:od}=await sb.from('orders').select('items,status,created_at').eq('status','delivered').gte('created_at',cutoff);
         let rev=0;
-        (od||[]).forEach(o=>{
-          (o.items||[]).forEach(it=>{
-            rev += Number(it.price||0) * Number(it.qty||1);
-          });
-        });
+        (od||[]).forEach(o=>{ (o.items||[]).forEach(it=>{ rev += Number(it.price||0) * Number(it.qty||1); }); });
         $('#statRevenue').textContent=fmtPrice(rev);
       }
     }catch(e){console.error(e)}
@@ -1360,9 +1279,8 @@ tr:hover td{background:#FAFBFC}
       let filteredData = data || [];
       if(!state.isOwner && !state.isGeneralAdmin){
         const allowed = Array.isArray(state.myCategories) ? state.myCategories : [];
-        if(allowed.length===0){
-          filteredData = [];
-        } else {
+        if(allowed.length===0){ filteredData = []; }
+        else {
           const {data:allowedProds} = await sb.from('products').select('id').in('category', allowed);
           const allowedIds = new Set((allowedProds||[]).map(p=>p.id));
           filteredData = filteredData.filter(p => allowedIds.has(p.product_id));
@@ -1383,19 +1301,13 @@ tr:hover td{background:#FAFBFC}
         return`<tr>
           <td style="color:var(--muted);font-weight:600">${i+1}</td>
           <td><div class="top-prod-cell"><img src="${escapeHtml(img)}" class="top-prod-img" onerror="this.src='https://via.placeholder.com/44x54?text=?'"><div class="top-prod-info"><span class="top-prod-name" title="${escapeHtml(p.product_name)}">${escapeHtml(p.product_name)}</span><button type="button" class="top-prod-link-btn" data-open-product="${p.product_id}">فتح في المتجر <svg viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg></button></div></div></td>
-          <td>${fmtNum(p.views)}</td>
-          ${salesCell}
-          ${revenueCell}
-          <td>${rating}</td>
+          <td>${fmtNum(p.views)}</td>${salesCell}${revenueCell}<td>${rating}</td>
         </tr>`;
       }).join('');
       $$('[data-open-product]').forEach(btn=>btn.addEventListener('click',e=>{e.preventDefault();openProductInStore(btn.dataset.openProduct)}));
     }catch(e){console.error(e);tbody.innerHTML=`<tr><td colspan="${colCount}" style="text-align:center;padding:32px;color:var(--danger)">تعذر التحميل</td></tr>`}
   }
 
-  // ============ RESET REVENUE (removed — merged into REVENUE section) ============
-
-  // ============ PRODUCTS ============
   async function loadProducts(){
     const tbody=$('#productsTableBody');tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
     try{
@@ -1561,7 +1473,6 @@ tr:hover td{background:#FAFBFC}
     try{const {error}=await sb.from('products').update({is_active:!cur}).eq('id',id);if(error)throw error;toast(cur?'تم إخفاء المنتج':'تم إظهار المنتج');await loadProducts()}catch(e){toast('تعذر التحديث','error')}
   }
 
-  // ============ CATEGORIES ============
   async function loadCategoriesPage(){
     await loadSettingsCache();
     renderCategoriesPage();
@@ -1599,7 +1510,7 @@ tr:hover td{background:#FAFBFC}
       $$('[data-delete-cat]').forEach(b=>b.addEventListener('click',()=>deleteCategory(+b.dataset.deleteCat)));
     }
   }
-   function openCategoryModal(idx){
+  function openCategoryModal(idx){
     state.categoryForm.editingIndex = (idx === undefined || idx === null) ? null : idx;
     state.categoryForm.uploadedImageUrl = null;
     const isEdit = state.categoryForm.editingIndex !== null;
@@ -1620,32 +1531,23 @@ tr:hover td{background:#FAFBFC}
     document.body.style.overflow = 'hidden';
     setTimeout(() => $('#catNameInput').focus(), 100);
   }
-
   function updateCatImagePreview(url){
     const wrap = $('#catImagePreviewWrap');
     const img = $('#catImagePreview');
     if (!wrap || !img) return;
-    if (url && typeof url === 'string' && url.startsWith('http')) {
-      img.src = url;
-      wrap.style.display = 'block';
-    } else {
-      img.src = '';
-      wrap.style.display = 'none';
-    }
+    if (url && typeof url === 'string' && url.startsWith('http')) { img.src = url; wrap.style.display = 'block'; }
+    else { img.src = ''; wrap.style.display = 'none'; }
   }
-
   async function handleCatImageUpload(e){
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) { toast('الملف ليس صورة','error'); return; }
     if (file.size > MAX_IMAGE_SIZE) { toast('حجم الصورة كبير (الحد 2MB)','error'); return; }
-
     const btn = $('#catImageUploadBtn');
     const origHTML = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = 'جارٍ الرفع...';
     showLoading();
-
     try {
       const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
       const fn = 'categories/' + Date.now() + '-' + Math.random().toString(36).substring(2,10) + '.' + ext;
@@ -1658,15 +1560,8 @@ tr:hover td{background:#FAFBFC}
         updateCatImagePreview(ud.publicUrl);
         toast('تم رفع الصورة ✓');
       }
-    } catch(err) {
-      console.error(err);
-      toast('تعذر الرفع: ' + (err.message || ''), 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = origHTML;
-      e.target.value = '';
-      hideLoading();
-    }
+    } catch(err) { console.error(err); toast('تعذر الرفع: ' + (err.message || ''), 'error'); }
+    finally { btn.disabled = false; btn.innerHTML = origHTML; e.target.value = ''; hideLoading(); }
   }
   function closeCategoryModal(){
     $('#categoryModal').classList.remove('show');
@@ -1679,73 +1574,49 @@ tr:hover td{background:#FAFBFC}
     const whatsappRaw = $('#catWhatsappInput').value.trim();
     const whatsapp = whatsappRaw ? whatsappRaw.replace(/\D/g, '') : '';
     if (!name) { toast('اسم القسم مطلوب','error'); return; }
-    if (whatsapp && (whatsapp.length < 8 || whatsapp.length > 15)) {
-      toast('رقم واتساب غير صالح (8-15 رقماً)','error');
-      return;
-    }
-    // check duplicate (except when editing same)
+    if (whatsapp && (whatsapp.length < 8 || whatsapp.length > 15)) { toast('رقم واتساب غير صالح (8-15 رقماً)','error'); return; }
     const isEdit = state.categoryForm.editingIndex !== null;
     const exists = state.categories.some((c, i) => c.name === name && i !== state.categoryForm.editingIndex);
     if (exists) { toast('هذا الاسم موجود بالفعل','error'); return; }
-
     const newCats = [...state.categories];
-    if (isEdit) {
-      newCats[state.categoryForm.editingIndex] = { name, image: image || '', whatsapp: whatsapp || '' };
-    } else {
-      newCats.push({ name, image: image || '', whatsapp: whatsapp || '' });
-    }
-
+    if (isEdit) { newCats[state.categoryForm.editingIndex] = { name, image: image || '', whatsapp: whatsapp || '' }; }
+    else { newCats.push({ name, image: image || '', whatsapp: whatsapp || '' }); }
     showLoading();
     try {
       const { error } = await sb.rpc('update_store_settings', { payload: { categories: newCats } });
-      if (error) throw error;
       if (error) throw error;
       state.categories = newCats;
       populateCategorySelects();
       renderCategoriesPage();
       closeCategoryModal();
       toast(isEdit ? 'تم تعديل القسم ✓' : 'تمت إضافة القسم ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحفظ: ' + (e.message || ''), 'error');
-    } finally {
-      hideLoading();
-    }
+    } catch(e) { console.error(e); toast('تعذر الحفظ: ' + (e.message || ''), 'error'); }
+    finally { hideLoading(); }
   }
   async function deleteCategory(idx) {
     const cat = state.categories[idx];
     if (!cat) return;
     if (!confirm(`حذف قسم "${cat.name}"؟\n\nملاحظة: المنتجات المرتبطة بهذا القسم ستبقى موجودة لكنها لن تظهر تحت هذا القسم.`)) return;
-
     const newCats = state.categories.filter((_, i) => i !== idx);
     showLoading();
     try {
       const { error } = await sb.rpc('update_store_settings', { payload: { categories: newCats } });
       if (error) throw error;
-      if (error) throw error;
       state.categories = newCats;
       populateCategorySelects();
       renderCategoriesPage();
       toast('تم حذف القسم ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحذف', 'error');
-    } finally {
-      hideLoading();
-    }
+    } catch(e) { console.error(e); toast('تعذر الحذف', 'error'); }
+    finally { hideLoading(); }
   }
 
-  // ============ DISTRICTS ============
   async function loadDistrictsPage(){
     await loadSettingsCache();
     const sel = $('#districtsGovernorateSelect');
     if (!sel.dataset.populated) {
       sel.innerHTML = SYRIA_GOVERNORATES.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
       sel.dataset.populated = '1';
-      sel.addEventListener('change', () => {
-        state.currentDistrictGov = sel.value;
-        renderDistrictsList();
-      });
+      sel.addEventListener('change', () => { state.currentDistrictGov = sel.value; renderDistrictsList(); });
     }
     state.currentDistrictGov = state.currentDistrictGov || SYRIA_GOVERNORATES[0];
     sel.value = state.currentDistrictGov;
@@ -1754,24 +1625,18 @@ tr:hover td{background:#FAFBFC}
   function renderDistrictsList(){
     const c = $('#districtsListContainer');
     const gov = state.currentDistrictGov;
-    if (!gov) {
-      c.innerHTML = '<div style="text-align:center;padding:32px;color:var(--muted)">اختر محافظة لعرض أحيائها</div>';
-      return;
-    }
+    if (!gov) { c.innerHTML = '<div style="text-align:center;padding:32px;color:var(--muted)">اختر محافظة لعرض أحيائها</div>'; return; }
     const entry = state.districts[gov] || { enabled: true, areas: [] };
     const list = Array.isArray(entry.areas) ? entry.areas : [];
     const isEnabled = entry.enabled !== false;
-
     let html = '<div style="padding:16px 24px;border-bottom:1px solid var(--border);background:#FEF3C7">';
     html += '<div class="switch-row" style="background:transparent;border:none;padding:0;margin:0">';
     html += '<div class="switch-info"><div class="switch-title">إظهار المحافظة للزبائن</div><div class="switch-desc">عند التعطيل: تختفي المحافظة وأحياؤها من صفحة الطلب</div></div>';
     html += '<label class="switch"><input type="checkbox" id="govEnabledToggle" ' + (isEnabled ? 'checked' : '') + '><span class="switch-slider"></span></label>';
     html += '</div></div>';
-
     html += '<div class="district-chips">';
-    if (!list.length) {
-      html += '<span style="color:var(--muted);font-size:.85rem;padding:4px 8px">لا توجد أحياء مسجلة بعد لهذه المحافظة</span>';
-    } else {
+    if (!list.length) { html += '<span style="color:var(--muted);font-size:.85rem;padding:4px 8px">لا توجد أحياء مسجلة بعد لهذه المحافظة</span>'; }
+    else {
       list.forEach((d, idx) => {
         html += '<div class="district-chip">' +
           '<span class="district-chip-name">' + escapeHtml(d) + '</span>' +
@@ -1781,23 +1646,16 @@ tr:hover td{background:#FAFBFC}
       });
     }
     html += '</div>';
-    html += '<div class="district-add-row">' +
-      '<input type="text" id="newDistrictInput" placeholder="أضف حياً أو مدينة جديدة..." maxlength="80">' +
-      '<button type="button" class="btn btn-primary" id="addDistrictBtn"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة</button>' +
-      '</div>';
+    html += '<div class="district-add-row"><input type="text" id="newDistrictInput" placeholder="أضف حياً أو مدينة جديدة..." maxlength="80"><button type="button" class="btn btn-primary" id="addDistrictBtn"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة</button></div>';
     c.innerHTML = html;
-
     $('#addDistrictBtn').addEventListener('click', addDistrict);
     const ni = $('#newDistrictInput');
     if (ni) ni.addEventListener('keypress', e => { if (e.key === 'Enter') { e.preventDefault(); addDistrict(); } });
-
     const toggle = $('#govEnabledToggle');
     if (toggle) toggle.addEventListener('change', (e) => toggleGovEnabled(gov, e.target.checked));
-
     $$('[data-dist-edit]').forEach(b => b.addEventListener('click', () => editDistrict(+b.dataset.distEdit)));
     $$('[data-dist-del]').forEach(b => b.addEventListener('click', () => deleteDistrict(+b.dataset.distDel)));
   }
-
   async function toggleGovEnabled(gov, enabled){
     showLoading();
     try {
@@ -1805,21 +1663,16 @@ tr:hover td{background:#FAFBFC}
       const updated = { ...state.districts, [gov]: { ...current, enabled } };
       const { error } = await sb.rpc('update_store_settings', { payload: { districts: updated } });
       if (error) throw error;
-      if (error) throw error;
       state.districts = updated;
       toast(enabled ? 'تم تفعيل المحافظة ✓' : 'تم إخفاء المحافظة ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحفظ', 'error');
-      renderDistrictsList();
-    } finally { hideLoading(); }
-  }  
+    } catch(e) { console.error(e); toast('تعذر الحفظ', 'error'); renderDistrictsList(); }
+    finally { hideLoading(); }
+  }
   async function saveDistricts(updatedGovList){
     const gov = state.currentDistrictGov;
     const current = state.districts[gov] || { enabled: true, areas: [] };
     const newDistricts = { ...state.districts, [gov]: { ...current, areas: updatedGovList } };
     const { error } = await sb.rpc('update_store_settings', { payload: { districts: newDistricts } });
-    if (error) throw error;
     if (error) throw error;
     state.districts = newDistricts;
   }
@@ -1830,19 +1683,14 @@ tr:hover td{background:#FAFBFC}
     const gov = state.currentDistrictGov;
     const entry = state.districts[gov] || { enabled: true, areas: [] };
     const list = Array.isArray(entry.areas) ? [...entry.areas] : [];
-    if (list.some(d => d === name)) { toast('هذا الحي موجود بالفعل','error'); return; }   
+    if (list.some(d => d === name)) { toast('هذا الحي موجود بالفعل','error'); return; }
     list.push(name);
     showLoading();
-    try {
-      await saveDistricts(list);
-      renderDistrictsList();
-      toast('تمت إضافة الحي ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحفظ', 'error');
-    } finally { hideLoading(); }
+    try { await saveDistricts(list); renderDistrictsList(); toast('تمت إضافة الحي ✓'); }
+    catch(e) { console.error(e); toast('تعذر الحفظ', 'error'); }
+    finally { hideLoading(); }
   }
-    function editDistrict(idx){
+  function editDistrict(idx){
     const gov = state.currentDistrictGov;
     const entry = state.districts[gov] || { enabled: true, areas: [] };
     const list = Array.isArray(entry.areas) ? entry.areas : [];
@@ -1870,15 +1718,9 @@ tr:hover td{background:#FAFBFC}
     if (list.some((d, i) => d === name && i !== idx)) { toast('هذا الاسم موجود بالفعل','error'); return; }
     list[idx] = name;
     showLoading();
-    try {
-      await saveDistricts(list);
-      renderDistrictsList();
-      closeDistrictModal();
-      toast('تم تعديل الحي ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحفظ', 'error');
-    } finally { hideLoading(); }
+    try { await saveDistricts(list); renderDistrictsList(); closeDistrictModal(); toast('تم تعديل الحي ✓'); }
+    catch(e) { console.error(e); toast('تعذر الحفظ', 'error'); }
+    finally { hideLoading(); }
   }
   async function deleteDistrict(idx){
     const gov = state.currentDistrictGov;
@@ -1889,17 +1731,11 @@ tr:hover td{background:#FAFBFC}
     if (!confirm(`حذف "${name}" من ${gov}؟`)) return;
     list.splice(idx, 1);
     showLoading();
-    try {
-      await saveDistricts(list);
-      renderDistrictsList();
-      toast('تم حذف الحي ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحذف', 'error');
-    } finally { hideLoading(); }
+    try { await saveDistricts(list); renderDistrictsList(); toast('تم حذف الحي ✓'); }
+    catch(e) { console.error(e); toast('تعذر الحذف', 'error'); }
+    finally { hideLoading(); }
   }
 
-  // ============ BANNERS ============
   async function loadBannersPage(){
     await loadSettingsCache();
     state.banners.data = Array.isArray(state.settings?.banners) ? [...state.settings.banners] : [];
@@ -1907,10 +1743,7 @@ tr:hover td{background:#FAFBFC}
   }
   function renderBannersList(){
     const c = $('#bannersListContainer');
-    if (!state.banners.data.length) {
-      c.innerHTML = '<div class="empty"><p>لا توجد إعلانات — أضف إعلاناً للبدء</p></div>';
-      return;
-    }
+    if (!state.banners.data.length) { c.innerHTML = '<div class="empty"><p>لا توجد إعلانات — أضف إعلاناً للبدء</p></div>'; return; }
     c.innerHTML = state.banners.data.map((b, idx) => {
       const img = (b.image && b.image.startsWith('http')) ? b.image : 'https://via.placeholder.com/120x60?text=?';
       const enabled = b.enabled !== false;
@@ -1937,7 +1770,7 @@ tr:hover td{background:#FAFBFC}
     $$('[data-banner-up]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerUp), -1)));
     $$('[data-banner-down]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerDown), 1)));
   }
-    async function saveBanners(list){
+  async function saveBanners(list){
     const { error } = await sb.rpc('update_store_settings', { payload: { banners: list } });
     if (error) throw error;
     state.banners.data = list;
@@ -1973,13 +1806,8 @@ tr:hover td{background:#FAFBFC}
     const wrap = $('#bannerImagePreviewWrap');
     const img = $('#bannerImagePreview');
     if (!wrap || !img) return;
-    if (url && typeof url === 'string' && url.startsWith('http')) {
-      img.src = url;
-      wrap.style.display = 'block';
-    } else {
-      img.src = '';
-      wrap.style.display = 'none';
-    }
+    if (url && typeof url === 'string' && url.startsWith('http')) { img.src = url; wrap.style.display = 'block'; }
+    else { img.src = ''; wrap.style.display = 'none'; }
   }
   async function handleBannerImageUpload(e){
     const file = e.target.files && e.target.files[0];
@@ -2003,15 +1831,8 @@ tr:hover td{background:#FAFBFC}
         updateBannerImagePreview(ud.publicUrl);
         toast('تم رفع الصورة ✓');
       }
-    } catch(err) {
-      console.error(err);
-      toast('تعذر الرفع: ' + (err.message || ''), 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = origHTML;
-      e.target.value = '';
-      hideLoading();
-    }
+    } catch(err) { console.error(err); toast('تعذر الرفع: ' + (err.message || ''), 'error'); }
+    finally { btn.disabled = false; btn.innerHTML = origHTML; e.target.value = ''; hideLoading(); }
   }
   async function confirmBanner(){
     const text = $('#bannerTextInput').value.trim();
@@ -2035,10 +1856,8 @@ tr:hover td{background:#FAFBFC}
       renderBannersList();
       closeBannerModal();
       toast('تم الحفظ ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحفظ: ' + (e.message || ''), 'error');
-    } finally { hideLoading(); }
+    } catch(e) { console.error(e); toast('تعذر الحفظ: ' + (e.message || ''), 'error'); }
+    finally { hideLoading(); }
   }
   async function deleteBanner(idx){
     const b = state.banners.data[idx];
@@ -2054,10 +1873,8 @@ tr:hover td{background:#FAFBFC}
       await saveBanners(list);
       renderBannersList();
       toast('تم الحذف ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحذف', 'error');
-    } finally { hideLoading(); }
+    } catch(e) { console.error(e); toast('تعذر الحذف', 'error'); }
+    finally { hideLoading(); }
   }
   async function toggleBanner(idx){
     const b = state.banners.data[idx];
@@ -2068,10 +1885,8 @@ tr:hover td{background:#FAFBFC}
       await saveBanners(list);
       renderBannersList();
       toast(b.enabled !== false ? 'تم الإخفاء' : 'تم الإظهار');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر التحديث', 'error');
-    } finally { hideLoading(); }
+    } catch(e) { console.error(e); toast('تعذر التحديث', 'error'); }
+    finally { hideLoading(); }
   }
   async function moveBanner(idx, dir){
     const newIdx = idx + dir;
@@ -2081,214 +1896,18 @@ tr:hover td{background:#FAFBFC}
     list[idx] = list[newIdx];
     list[newIdx] = tmp;
     showLoading();
-    try {
-      await saveBanners(list);
-      renderBannersList();
-    } catch(e) {
-      console.error(e);
-      toast('تعذر التحديث', 'error');
-    } finally { hideLoading(); }
-  }
-  // ============ BANNERS ============
-  async function loadBannersPage(){
-    await loadSettingsCache();
-    state.banners.data = Array.isArray(state.settings?.banners) ? [...state.settings.banners] : [];
-    renderBannersList();
-  }
-  function renderBannersList(){
-    const c = $('#bannersListContainer');
-    if (!state.banners.data.length) {
-      c.innerHTML = '<div class="empty"><p>لا توجد إعلانات — أضف إعلاناً للبدء</p></div>';
-      return;
-    }
-    c.innerHTML = state.banners.data.map((b, idx) => {
-      const img = (b.image && b.image.startsWith('http')) ? b.image : 'https://via.placeholder.com/120x60?text=?';
-      const enabled = b.enabled !== false;
-      const text = b.text ? escapeHtml(b.text) : '<em style="color:var(--muted)">بدون نص</em>';
-      const link = b.link ? escapeHtml(b.link) : '<em style="color:var(--muted)">بدون رابط</em>';
-      return '<div class="cat-row" style="' + (enabled ? '' : 'opacity:.5') + '">' +
-        '<img class="cat-row-img" src="' + escapeHtml(img) + '" style="width:120px;height:60px" onerror="this.src=\'https://via.placeholder.com/120x60?text=?\'">' +
-        '<div style="flex:1;min-width:0">' +
-          '<div class="cat-row-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + text + '</div>' +
-          '<div class="cell-muted" style="font-size:.75rem;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + link + '</div>' +
-        '</div>' +
-        '<div class="actions-cell">' +
-          '<button class="action-btn toggle" data-banner-up="' + idx + '" title="أعلى"' + (idx === 0 ? ' disabled style="opacity:.3;cursor:not-allowed"' : '') + '><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button>' +
-          '<button class="action-btn toggle" data-banner-down="' + idx + '" title="أسفل"' + (idx === state.banners.data.length - 1 ? ' disabled style="opacity:.3;cursor:not-allowed"' : '') + '><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>' +
-          '<button class="action-btn ' + (enabled ? 'activate' : 'toggle') + '" data-banner-toggle="' + idx + '" title="' + (enabled ? 'إخفاء' : 'إظهار') + '"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>' +
-          '<button class="action-btn edit" data-banner-edit="' + idx + '" title="تعديل"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>' +
-          '<button class="action-btn delete" data-banner-del="' + idx + '" title="حذف"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-    $$('[data-banner-edit]').forEach(b => b.addEventListener('click', () => openBannerModal(Number(b.dataset.bannerEdit))));
-    $$('[data-banner-del]').forEach(b => b.addEventListener('click', () => deleteBanner(Number(b.dataset.bannerDel))));
-    $$('[data-banner-toggle]').forEach(b => b.addEventListener('click', () => toggleBanner(Number(b.dataset.bannerToggle))));
-    $$('[data-banner-up]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerUp), -1)));
-   $$('[data-banner-down]').forEach(b => b.addEventListener('click', () => moveBanner(Number(b.dataset.bannerDown), 1)));
-  }
-    async function saveBanners(list){
-    const { error } = await sb.rpc('update_store_settings', { payload: { banners: list } });
-    if (error) throw error;
-    state.banners.data = list;
-    state.settings = { ...state.settings, banners: list };
-  }
-  function openBannerModal(idx){
-    state.banners.editingId = (idx === undefined || idx === null) ? null : idx;
-    state.banners.uploadedImageUrl = null;
-    const isEdit = state.banners.editingId !== null;
-    $('#bannerModalTitle').textContent = isEdit ? 'تعديل الإعلان' : 'إضافة إعلان';
-    if (isEdit) {
-      const b = state.banners.data[state.banners.editingId];
-      $('#bannerTextInput').value = b.text || '';
-      $('#bannerLinkInput').value = b.link || '';
-      $('#bannerImageInput').value = b.image || '';
-      updateBannerImagePreview(b.image || '');
-    } else {
-      $('#bannerTextInput').value = '';
-      $('#bannerLinkInput').value = '';
-      $('#bannerImageInput').value = '';
-      updateBannerImagePreview('');
-    }
-    $('#bannerModal').classList.add('show');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeBannerModal(){
-    $('#bannerModal').classList.remove('show');
-    document.body.style.overflow = '';
-    state.banners.editingId = null;
-    state.banners.uploadedImageUrl = null;
-  }
-  function updateBannerImagePreview(url){
-    const wrap = $('#bannerImagePreviewWrap');
-    const img = $('#bannerImagePreview');
-    if (!wrap || !img) return;
-    if (url && typeof url === 'string' && url.startsWith('http')) {
-      img.src = url;
-      wrap.style.display = 'block';
-    } else {
-      img.src = '';
-      wrap.style.display = 'none';
-    }
-  }
-  async function handleBannerImageUpload(e){
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) { toast('الملف ليس صورة','error'); return; }
-    if (file.size > MAX_IMAGE_SIZE) { toast('حجم الصورة كبير (الحد 2MB)','error'); return; }
-    const btn = $('#bannerImageUploadBtn');
-    const origHTML = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = 'جارٍ الرفع...';
-    showLoading();
-    try {
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
-      const fn = 'banners/' + Date.now() + '-' + Math.random().toString(36).substring(2,10) + '.' + ext;
-      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(fn, file, { cacheControl: '3600', upsert: false, contentType: file.type });
-      if (error) throw error;
-      const { data: ud } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(fn);
-      if (ud && ud.publicUrl) {
-        state.banners.uploadedImageUrl = ud.publicUrl;
-        $('#bannerImageInput').value = '';
-        updateBannerImagePreview(ud.publicUrl);
-        toast('تم رفع الصورة ✓');
-      }
-    } catch(err) {
-      console.error(err);
-      toast('تعذر الرفع: ' + (err.message || ''), 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = origHTML;
-      e.target.value = '';
-      hideLoading();
-    }
-  }
-  async function confirmBanner(){
-    const text = $('#bannerTextInput').value.trim();
-    const link = $('#bannerLinkInput').value.trim();
-    const image = state.banners.uploadedImageUrl || $('#bannerImageInput').value.trim() || '';
-    if (!image) { toast('الصورة مطلوبة (ارفع صورة أو الصق رابط)','error'); return; }
-    const newBanner = { image, text: text || '', link: link || '', enabled: true };
-    showLoading();
-    try {
-      const list = [...state.banners.data];
-      if (state.banners.editingId !== null) {
-        const old = list[state.banners.editingId];
-        newBanner.enabled = old.enabled !== false;
-        newBanner.id = old.id || ('b_' + Date.now());
-        list[state.banners.editingId] = newBanner;
-      } else {
-        newBanner.id = 'b_' + Date.now() + '_' + Math.random().toString(36).substring(2,6);
-        list.push(newBanner);
-      }
-      await saveBanners(list);
-      renderBannersList();
-      closeBannerModal();
-      toast('تم الحفظ ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحفظ: ' + (e.message || ''), 'error');
-    } finally { hideLoading(); }
-  }
-  async function deleteBanner(idx){
-    const b = state.banners.data[idx];
-    if (!b) return;
-    if (!confirm('حذف هذا الإعلان؟')) return;
-    const imgPath = extractStoragePath(b.image);
-    if (imgPath && imgPath.startsWith('banners/')) {
-      try { await sb.storage.from(STORAGE_BUCKET).remove([imgPath]); } catch(e) { console.warn('Storage delete:', e); }
-    }
-    showLoading();
-    try {
-      const list = state.banners.data.filter((_, i) => i !== idx);
-      await saveBanners(list);
-      renderBannersList();
-      toast('تم الحذف ✓');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحذف', 'error');
-    } finally { hideLoading(); }
-  }
-  async function toggleBanner(idx){
-    const b = state.banners.data[idx];
-    if (!b) return;
-    showLoading();
-    try {
-      const list = state.banners.data.map((x, i) => i === idx ? { ...x, enabled: x.enabled === false } : x);
-      await saveBanners(list);
-      renderBannersList();
-      toast(b.enabled !== false ? 'تم الإخفاء' : 'تم الإظهار');
-    } catch(e) {
-      console.error(e);
-      toast('تعذر التحديث', 'error');
-    } finally { hideLoading(); }
-  }
-  async function moveBanner(idx, dir){
-    const newIdx = idx + dir;
-    if (newIdx < 0 || newIdx >= state.banners.data.length) return;
-    const list = [...state.banners.data];
-    const tmp = list[idx];
-    list[idx] = list[newIdx];
-    list[newIdx] = tmp;
-    showLoading();
-    try {
-      await saveBanners(list);
-      renderBannersList();
-    } catch(e) {
-      console.error(e);
-      toast('تعذر التحديث', 'error');
-    } finally { hideLoading(); }
+    try { await saveBanners(list); renderBannersList(); }
+    catch(e) { console.error(e); toast('تعذر التحديث', 'error'); }
+    finally { hideLoading(); }
   }
 
-  // ============ ORDERS ============
-    async function loadOrders(){
+  async function loadOrders(){
     const tbody=$('#ordersTableBody');tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
     try{
       let q=sb.from('orders').select('*',{count:'exact'});
       if(state.orders.status)q=q.eq('status',state.orders.status);
       if(state.orders.payment)q=q.eq('payment_method',state.orders.payment);
       if(state.orders.search){const s=state.orders.search;q=q.or(`order_number.ilike.%${s}%,customer_name.ilike.%${s}%,customer_phone.ilike.%${s}%`)}
-
       if(state.isOwner || state.isGeneralAdmin){
         const from=state.orders.page*state.orders.pageSize,to=from+state.orders.pageSize-1;
         const {data,count,error}=await q.order('created_at',{ascending:false}).range(from,to);
@@ -2313,16 +1932,12 @@ tr:hover td{background:#FAFBFC}
         }
         const filtered = (allOrders||[]).filter(o => {
           const items = o.items || [];
-          return items.some(it => {
-            const cat = catMap[it.id];
-            return cat && allowed.includes(cat);
-          });
+          return items.some(it => { const cat = catMap[it.id]; return cat && allowed.includes(cat); });
         });
         state.orders.total = filtered.length;
         const from = state.orders.page*state.orders.pageSize;
         state.orders.data = filtered.slice(from, from + state.orders.pageSize);
       }
-
       renderOrdersTable();renderOrdersPagination();
       $('#ordersSubtitle').textContent=`${fmtNum(state.orders.total)} طلب`;
     }catch(e){console.error(e);tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--danger)">تعذر التحميل</td></tr>'}
@@ -2379,7 +1994,6 @@ tr:hover td{background:#FAFBFC}
   }
   function closeOrderDetail(){$('#orderDetailModal').classList.remove('show');document.body.style.overflow='';state.orders.detail=null;$('#saveOrderStatusBtn').style.display='none';$('#blockOrderCustomerBtn').style.display='none'}
 
-  // ============ REVIEWS ============
   async function loadReviews(){
     const c=$('#reviewsListContainer');c.innerHTML='<div style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</div>';
     try{
@@ -2433,7 +2047,6 @@ tr:hover td{background:#FAFBFC}
     openBlockCustomerModal(null,r.token||null,r.author);
   }
 
-  // ============ BLOCKED ============
   async function loadBlocked(){
     const c=$('#blockedListContainer');c.innerHTML='<div style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</div>';
     try{
@@ -2467,14 +2080,13 @@ tr:hover td{background:#FAFBFC}
     try{const {error}=await sb.from('blocked_customers').insert({phone,client_token:token,reason});if(error)throw error;toast('تم الحظر ✓');closeBlockCustomerModal();if(state.currentPage==='blocked')await loadBlocked()}catch(e){console.error(e);toast('تعذر: '+(e.message||''),'error')}finally{hideLoading()}
   }
 
-  // ============ ADMINS ============
   async function loadAdmins(){
-    const tbody=$('#adminsTableBody');tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
+    const tbody=$('#adminsTableBody');tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
     try{
       const {data,error}=await sb.from('admin_users').select('*').order('role',{ascending:true}).order('created_at',{ascending:true});
       if(error)throw error;
       state.admins.data=data||[];renderAdminsTable();
-    }catch(e){console.error(e);tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--danger)">تعذر التحميل</td></tr>'}
+    }catch(e){console.error(e);tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--danger)">تعذر التحميل</td></tr>'}
   }
   function renderAdminsTable(){
     const tbody=$('#adminsTableBody');
@@ -2486,17 +2098,13 @@ tr:hover td{background:#FAFBFC}
       if(isOwnerRow) roleBadge='<span class="badge-pill badge-owner">👑 المالك</span>';
       else if(isGeneral) roleBadge='<span class="badge-pill badge-active">مدير عام</span>';
       else roleBadge='<span class="badge-pill badge-admin">مدير محدود</span>';
-
       let catsCell = '<span style="color:var(--muted);font-size:.8rem">—</span>';
       if(!isOwnerRow){
         if(isGeneral) catsCell='<span style="color:var(--success);font-weight:600;font-size:.85rem">كل الأقسام</span>';
         else if(Array.isArray(a.assigned_categories) && a.assigned_categories.length){
           catsCell = a.assigned_categories.map(c=>'<span class="badge-pill badge-info" style="font-size:.7rem;margin-left:3px">'+escapeHtml(c)+'</span>').join('');
-        } else {
-          catsCell = '<span style="color:var(--danger);font-size:.8rem">بدون أقسام</span>';
-        }
+        } else { catsCell = '<span style="color:var(--danger);font-size:.8rem">بدون أقسام</span>'; }
       }
-
       let ac='';
       if(isMe)ac='<span style="font-size:.75rem;color:var(--muted);font-weight:600">أنت</span>';
       else if(isOwnerRow)ac='<span style="font-size:.75rem;color:var(--muted);font-weight:600">—</span>';
@@ -2518,10 +2126,7 @@ tr:hover td{background:#FAFBFC}
     const cont = document.getElementById(containerId);
     if (!cont) return;
     const sel = Array.isArray(selectedNames) ? selectedNames : [];
-    if (!state.categories.length) {
-      cont.innerHTML = '<em style="color:var(--muted);font-size:.85rem">لا توجد أقسام — أضف أقساماً أولاً</em>';
-      return;
-    }
+    if (!state.categories.length) { cont.innerHTML = '<em style="color:var(--muted);font-size:.85rem">لا توجد أقسام — أضف أقساماً أولاً</em>'; return; }
     cont.innerHTML = state.categories.map(c => {
       const checked = sel.includes(c.name) ? 'checked' : '';
       return '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer">' +
@@ -2531,19 +2136,14 @@ tr:hover td{background:#FAFBFC}
     }).join('');
   }
   function openAddAdminModal(){
-    $('#newAdminEmail').value='';
-    $('#newAdminPassword').value='';
-    $('#newAdminPasswordConfirm').value='';
+    $('#newAdminEmail').value='';$('#newAdminPassword').value='';$('#newAdminPasswordConfirm').value='';
     $('#newAdminIsGeneral').checked = false;
     $('#newAdminCatsWrap').style.display = 'block';
     populateAdminCatsCheckboxes('newAdminCatsList', []);
     $('#addAdminModal').classList.add('show');
     document.body.style.overflow='hidden';
   }
-  function closeAddAdminModal(){
-    $('#addAdminModal').classList.remove('show');
-    document.body.style.overflow='';
-  }
+  function closeAddAdminModal(){ $('#addAdminModal').classList.remove('show'); document.body.style.overflow=''; }
   async function confirmAddAdmin(){
     const email=$('#newAdminEmail').value.trim().toLowerCase(),password=$('#newAdminPassword').value,confirm=$('#newAdminPasswordConfirm').value;
     const isGeneral = $('#newAdminIsGeneral').checked;
@@ -2573,7 +2173,6 @@ tr:hover td{background:#FAFBFC}
     }catch(e){console.error(e);toast('خطأ في الاتصال','error')}
     finally{hideLoading()}
   }
-
   function openAssignCatsModal(userId, email){
     state.adminsForm.assigningUserId = userId;
     state.adminsForm.assigningEmail = email;
@@ -2609,14 +2208,10 @@ tr:hover td{background:#FAFBFC}
       toast('تم الحفظ ✓');
       closeAssignCatsModal();
       await loadAdmins();
-    } catch(e) {
-      console.error(e);
-      toast('تعذر الحفظ: ' + (e.message || ''), 'error');
-    } finally { hideLoading(); }
+    } catch(e) { console.error(e); toast('تعذر الحفظ: ' + (e.message || ''), 'error'); }
+    finally { hideLoading(); }
   }
-
-  // ============ WHATSAPP ============
-  // ============ WHATSAPP ============
+    // ============ WHATSAPP ============
   async function loadWhatsapp(){
     const tbody=$('#waTableBody');tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
     try{
@@ -2648,13 +2243,13 @@ tr:hover td{background:#FAFBFC}
     $$('[data-disable]').forEach(b=>b.addEventListener('click',()=>toggleWaEnabled(b.dataset.disable,false)));
     $$('[data-edit-wa]').forEach(b=>b.addEventListener('click',()=>editWa(b.dataset.editWa)));
     $$('[data-delete-wa]').forEach(b=>b.addEventListener('click',()=>deleteWa(b.dataset.deleteWa)));
-    }
+  }
   async function saveWaList(newList,newActiveId){
     const payload={whatsapp_recipients:newList,updated_at:new Date().toISOString()};
     if(newActiveId!==undefined)payload.active_recipient_id=newActiveId;
     const {error}=await sb.rpc('update_store_settings',{payload});
     if(error)throw error;
-    }
+  }
   async function setActiveWa(id){
     showLoading();
     try{
@@ -2773,7 +2368,7 @@ tr:hover td{background:#FAFBFC}
       last_name_required:$('#setLastNameRequired').value==='true',
       enable_cod:$('#setEnableCod').checked,
       cod_delivery_fee:parseFloat($('#setCodFee').value)||0,
-            free_shipping_threshold:parseFloat($('#setFreeShippingThreshold')?.value)||0,
+      free_shipping_threshold:parseFloat($('#setFreeShippingThreshold')?.value)||0,
       enable_pickup:$('#setEnablePickup').checked,
       pickup_address_text:$('#setPickupAddress').value.trim()||null,
       pickup_phone:$('#setPickupPhone').value.trim()||null,
@@ -2789,13 +2384,12 @@ tr:hover td{background:#FAFBFC}
       free_return_desc:$('#setFreeReturnDesc').value.trim()||'خلال 14 يوم',
       updated_at:new Date().toISOString()
     };
-    // فقط المالك يعدّل اسم المتجر
     if (state.isOwner) {
       const nameInput = $('#setStoreName');
       if (nameInput) payload.store_name = nameInput.value.trim() || 'متجري';
     }
     showLoading();
-         try{
+    try{
       const {data:result, error} = await sb.rpc('update_store_settings', { payload });
       if(error) throw error;
       state.settings = { ...state.settings, ...payload };
@@ -2813,23 +2407,18 @@ tr:hover td{background:#FAFBFC}
       if (!state.categories.length) await loadSettingsCache();
       const { data, error } = await sb.rpc('get_category_revenue');
       if (error) throw error;
-
       const map = {};
       (data || []).forEach(r => { map[r.category] = r; });
-
       let allCats = state.categories.map(c => c.name);
       if(!state.isOwner && !state.isGeneralAdmin){
         const allowed = Array.isArray(state.myCategories) ? state.myCategories : [];
         allCats = allCats.filter(c => allowed.includes(c));
       }
       if (map['غير معروف'] && (state.isOwner || state.isGeneralAdmin)) allCats.push('غير معروف');
-
       const merged = allCats.map(cat => map[cat] || { category: cat, revenue: 0, orders_count: 0 });
-
       Object.keys(map).forEach(cat => {
         if (!allCats.includes(cat)) merged.push(map[cat]);
       });
-
       state.revenue.data = merged;
       renderRevenueTable();
     } catch(e) {
@@ -2837,7 +2426,6 @@ tr:hover td{background:#FAFBFC}
       if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--danger)">تعذر التحميل</td></tr>';
     }
   }
-
   function renderRevenueTable(){
     const tbody = $('#revenueTableBody');
     if (!tbody) return;
@@ -2859,7 +2447,6 @@ tr:hover td{background:#FAFBFC}
     }).join('');
     $$('[data-reset-cat]').forEach(b => b.addEventListener('click', () => openResetCategoryModal(b.dataset.resetCat)));
   }
-
   function openResetCategoryModal(category){
     if (!state.isOwner) return;
     state.revenue.resetTarget = category;
@@ -2869,7 +2456,6 @@ tr:hover td{background:#FAFBFC}
     $('#resetRevenueModal').classList.add('show');
     document.body.style.overflow = 'hidden';
   }
-
   function openResetAllModal(){
     if (!state.isOwner) return;
     state.revenue.resetTarget = '__ALL__';
@@ -2879,13 +2465,11 @@ tr:hover td{background:#FAFBFC}
     $('#resetRevenueModal').classList.add('show');
     document.body.style.overflow = 'hidden';
   }
-
   function closeResetRevenueModal(){
     $('#resetRevenueModal').classList.remove('show');
     document.body.style.overflow = '';
     state.revenue.resetTarget = null;
   }
-
   async function confirmResetRevenue(){
     if (!state.revenue.resetTarget) return;
     if (!state.isOwner) { toast('غير مصرح', 'error'); return; }
@@ -2893,10 +2477,7 @@ tr:hover td{background:#FAFBFC}
     try {
       if (state.revenue.resetTarget === '__ALL__') {
         const { error } = await sb.rpc('update_store_settings', {
-          payload: {
-            revenue_count_from: new Date().toISOString(),
-            category_revenue_cutoffs: {}
-          }
+          payload: { revenue_count_from: new Date().toISOString(), category_revenue_cutoffs: {} }
         });
         if (error) throw error;
         toast('تم تصفير كل الإيرادات ✓');
@@ -2934,14 +2515,12 @@ tr:hover td{background:#FAFBFC}
     if(!state.deleteTarget)return;
     showLoading();
     try{
-           if(state.deleteType==='product'){
+      if(state.deleteType==='product'){
         const prod=state.products.data.find(x=>x.id===state.deleteTarget);
         if(prod){
           const imgs=normalizeImages(prod.images);
           const paths=imgs.map(extractStoragePath).filter(Boolean);
-          if(paths.length>0){
-            try{await sb.storage.from(STORAGE_BUCKET).remove(paths)}catch(se){console.warn('Storage delete:',se)}
-          }
+          if(paths.length>0){ try{await sb.storage.from(STORAGE_BUCKET).remove(paths)}catch(se){console.warn('Storage delete:',se)} }
         }
         const {error}=await sb.from('products').delete().eq('id',state.deleteTarget);if(error)throw error;
         toast('تم حذف المنتج');closeDeleteConfirm();
@@ -2988,7 +2567,6 @@ tr:hover td{background:#FAFBFC}
   uz.addEventListener('dragleave',()=>uz.classList.remove('dragover'));
   uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('dragover');handleImageUpload(e.dataTransfer.files)});
 
-  // Categories
   $('#addBannerBtn').addEventListener('click', () => openBannerModal(null));
   $('#closeBannerModalBtn').addEventListener('click', closeBannerModal);
   $('#cancelBannerBtn').addEventListener('click', closeBannerModal);
@@ -3019,7 +2597,6 @@ tr:hover td{background:#FAFBFC}
     if (!state.categoryForm.uploadedImageUrl) updateCatImagePreview(e.target.value.trim());
   });
 
-  // Districts
   $('#closeDistrictModalBtn').addEventListener('click',closeDistrictModal);
   $('#cancelDistrictBtn').addEventListener('click',closeDistrictModal);
   $('#confirmDistrictBtn').addEventListener('click',confirmDistrict);
@@ -3106,3 +2683,5 @@ tr:hover td{background:#FAFBFC}
 </script>
 </body>
 </html>
+
+
