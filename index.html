@@ -10,8 +10,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-
- <style>
+<style>
 :root{
   --bg:#FAFAF9;--surface:#FFF;--ink:#0F0F0F;--muted:#737373;
   --border:#E7E5E4;--accent:#1A4D3A;--accent-h:#133A2C;
@@ -42,6 +41,12 @@ input,select,textarea{font-family:inherit;font-size:1rem;color:inherit}
 .search-wrap svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none;stroke:currentColor;fill:none;stroke-width:2}
 .search-input{width:100%;padding:10px 40px 10px 16px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);transition:border-color .15s}
 .search-input:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+
+#announcementBar{
+  background:var(--accent);color:#fff;text-align:center;
+  padding:12px 20px;font-size:.9rem;font-weight:600;
+  display:none;letter-spacing:.01em;line-height:1.4;
+}
 
 #maintenanceBanner{
   display:none;background:linear-gradient(90deg,#B91C1C,#991B1B);
@@ -90,7 +95,6 @@ body.maintenance-on #addToCartFromModal{
   .banners-dots{padding-top:10px}
 }
 
-
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 28px;border-radius:var(--r);font-weight:600;font-size:1rem;transition:all .15s;border:1px solid transparent;text-decoration:none}
 .btn-primary{background:var(--accent);color:#fff}
 .btn-primary:hover{background:var(--accent-h);transform:translateY(-1px)}
@@ -100,7 +104,8 @@ body.maintenance-on #addToCartFromModal{
 .btn-block{width:100%}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 
-.trust-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;background:var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:64px;border:1px solid var(--border)}.trust-item{background:var(--surface);padding:20px 16px;text-align:center;min-width:0}
+.trust-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;background:var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:64px;border:1px solid var(--border)}
+.trust-item{background:var(--surface);padding:20px 16px;text-align:center;min-width:0}
 .trust-item svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:2;margin:0 auto 8px}
 .trust-item h4{font-size:.9rem;font-weight:600;margin-bottom:2px}
 .trust-item p{font-size:.8rem;color:var(--muted)}
@@ -133,6 +138,7 @@ body.maintenance-on #addToCartFromModal{
 .product-image img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .product-card:hover .product-image img{transform:scale(1.04)}
 .product-badge{position:absolute;top:12px;right:12px;padding:4px 10px;background:var(--gold);color:#fff;font-size:.7rem;font-weight:700;border-radius:999px;z-index:2}
+.discount-ribbon{position:absolute;top:12px;left:12px;padding:4px 10px;background:var(--danger);color:#fff;font-size:.7rem;font-weight:700;border-radius:999px;z-index:2;box-shadow:0 2px 8px rgba(185,28,28,.35);letter-spacing:.02em}
 .wish-btn{position:absolute;top:10px;left:10px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-sm);cursor:pointer;z-index:3;transition:transform .15s}
 .wish-btn:hover{transform:scale(1.1)}
 .wish-btn svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;transition:all .15s}
@@ -146,6 +152,7 @@ body.maintenance-on #addToCartFromModal{
 .product-name{font-size:1rem;font-weight:600;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .product-price{display:flex;align-items:center;gap:8px}
 .price-current{font-weight:700}
+.price-current.has-discount{color:var(--danger);font-weight:800}
 .price-old{font-size:.85rem;color:var(--muted);text-decoration:line-through}
 .product-rating{display:flex;align-items:center;gap:4px;font-size:.8rem;color:var(--muted);margin-top:4px}
 .product-rating svg{width:14px;height:14px;fill:var(--gold)}
@@ -318,7 +325,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 .co-country-btn{display:flex;align-items:center;gap:6px;padding:12px 12px;background:#FAFAF9;border:none;border-left:1px solid var(--border);font-weight:700;font-size:.95rem;cursor:pointer;flex-shrink:0;transition:background .15s;font-family:inherit;color:var(--ink);direction:ltr}
 .co-country-btn:hover{background:#F0F5F1}
 .co-country-btn:focus{outline:none;background:#F0F5F1}
-#coCountryCode{font-family:monospace;display:inline-block}
+#coCountryCode,#otpCountryCode{font-family:monospace;display:inline-block}
 .co-flag-img{width:22px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.1);flex-shrink:0;display:inline-block}
 .co-phone-wrap input{flex:1;padding:12px 16px;border:none;background:transparent;direction:ltr;text-align:left;font-size:.95rem;outline:none;color:var(--ink);font-family:inherit}
 .co-phone-wrap input::placeholder{text-align:left}
@@ -401,6 +408,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   .wish-btn,.share-btn{width:32px;height:32px}
   .share-btn{left:48px}
   .wish-btn svg,.share-btn svg{width:15px;height:15px}
+  .discount-ribbon{top:8px;left:8px;font-size:.65rem;padding:3px 8px}
   .filters-bar{margin-bottom:20px}
   .chip{padding:7px 12px;font-size:.8rem}
   .footer{padding:40px 0 24px;margin-top:60px}
@@ -504,7 +512,8 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   <section class="trust-bar">
     <div class="trust-item"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><h4>شحن سريع</h4><p>لجميع المناطق</p></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><h4>دفع آمن</h4><p>بيانات محمية</p></div>
-    <div class="trust-item" id="trustFreeReturn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><h4 id="trustFreeReturnTitle">إرجاع مجاني</h4><p id="trustFreeReturnDesc">خلال 14 يوم</p></div>    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><h4>دعم فوري</h4><p>واتساب</p></div>
+    <div class="trust-item" id="trustFreeReturn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><h4 id="trustFreeReturnTitle">إرجاع مجاني</h4><p id="trustFreeReturnDesc">خلال 14 يوم</p></div>
+    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><h4>دعم فوري</h4><p>واتساب</p></div>
   </section>
 
   <section class="section">
@@ -736,10 +745,19 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
         <h2 class="otp-title">🔐 استرجاع طلباتك</h2>
         <p class="otp-hint">أدخل رقم هاتفك لاستلام رمز التحقق عبر واتساب</p>
         <div class="co-phone-wrap" style="margin-bottom:14px">
-          <span class="co-phone-prefix" style="padding:12px 14px;background:#FAFAF9;font-weight:700;direction:ltr;border-left:1px solid var(--border);flex-shrink:0;font-family:monospace;font-size:.95rem;display:flex;align-items:center;color:var(--ink)">+963</span>
+          <button type="button" class="co-country-btn" id="otpCountryBtn">
+            <img id="otpCountryFlag" class="co-flag-img" src="https://flagcdn.com/w40/sy.png" alt="">
+            <span id="otpCountryCode">+963</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" style="stroke:currentColor;fill:none;stroke-width:2.5"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
           <input type="tel" id="otpPhone" inputmode="tel" dir="ltr" placeholder="9XX XXX XXX">
         </div>
-        <button type="button" id="otpSendBtn" class="btn btn-primary btn-block">إرسال رمز التحقق</button>
+        <input type="hidden" id="otpCountry" value="SY">
+        <div class="co-country-menu" id="otpCountryMenu" style="display:none">
+          <input type="text" class="co-country-search" id="otpCountrySearch" placeholder="ابحث عن دولة...">
+          <div class="co-country-list" id="otpCountryList"></div>
+        </div>
+        <button type="button" id="otpSendBtn" class="btn btn-primary btn-block" style="margin-top:14px">إرسال رمز التحقق</button>
       </div>
 
       <div id="otpStep2" style="display:none">
@@ -1282,14 +1300,17 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   function productCardHtml(p) {
     const r = getRating(p.id);
     const img = safeImageUrl(p.images);
+    const hasDiscount = p.compare_at_price && Number(p.compare_at_price) > Number(p.price);
+    const discountPct = hasDiscount ? Math.round((1 - Number(p.price) / Number(p.compare_at_price)) * 100) : 0;
     const badge = p.badge ? '<span class="product-badge">' + escapeHtml(p.badge) + '</span>' : '';
+    const discountRibbon = hasDiscount ? '<span class="discount-ribbon">-' + discountPct + '%</span>' : '';
     const old = p.compare_at_price ? '<span class="price-old">' + formatPrice(p.compare_at_price) + '</span>' : '';
+    const priceClass = hasDiscount ? 'price-current has-discount' : 'price-current';
     const rh = r ? '<div class="product-rating"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>' + r.avg + ' (' + r.count + ')</span></div>' : '';
     const wishActive = isInWishlist(p.id) ? 'active' : '';
-    return '<article class="product-card" data-id="' + p.id + '"><div class="product-image"><img src="' + escapeHtml(img) + '" alt="' + escapeHtml(p.name) + '" loading="lazy">' + badge + '<button class="wish-btn ' + wishActive + '" data-wish-id="' + p.id + '" title="المفضلة"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="share-btn" data-share-id="' + p.id + '" data-share-name="' + escapeHtml(p.name) + '" data-share-price="' + formatPrice(p.price) + '" title="مشاركة"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button></div><div class="product-info"><div class="product-category">' + escapeHtml(p.category) + '</div><h3 class="product-name">' + escapeHtml(p.name) + '</h3><div class="product-price"><span class="price-current">' + formatPrice(p.price) + '</span>' + old + '</div>' + rh + '</div></article>';
+    return '<article class="product-card" data-id="' + p.id + '"><div class="product-image"><img src="' + escapeHtml(img) + '" alt="' + escapeHtml(p.name) + '" loading="lazy">' + badge + discountRibbon + '<button class="wish-btn ' + wishActive + '" data-wish-id="' + p.id + '" title="المفضلة"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="share-btn" data-share-id="' + p.id + '" data-share-name="' + escapeHtml(p.name) + '" data-share-price="' + formatPrice(p.price) + '" title="مشاركة"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button></div><div class="product-info"><div class="product-category">' + escapeHtml(p.category) + '</div><h3 class="product-name">' + escapeHtml(p.name) + '</h3><div class="product-price"><span class="' + priceClass + '">' + formatPrice(p.price) + '</span>' + old + '</div>' + rh + '</div></article>';
   }
-
-  function appendProductCards(products) {
+    function appendProductCards(products) {
     const html = products.map(productCardHtml).join('');
     $('#productsGrid').insertAdjacentHTML('beforeend', html);
     $$('#productsGrid .product-card').forEach(el => {
@@ -1544,7 +1565,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
       if (items.length > maxShow) thumbsHtml += '<div style="width:44px;height:56px;border-radius:6px;background:#E7E5E4;display:flex;align-items:center;justify-content:center;color:#737373;font-size:.75rem;font-weight:700">+' + (items.length - maxShow) + '</div>';
       thumbsHtml += '</div>';
       const canCancel = o.status === 'pending';
-            const cancelBtn = canCancel ? '<span role="button" data-cancel-id="' + o.id + '" data-cancel-num="' + escapeHtml(o.order_number) + '" style="display:inline-flex;align-items:center;padding:5px 10px;background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0;margin-right:6px">✕ إلغاء</span>' : '';
+      const cancelBtn = canCancel ? '<span role="button" data-cancel-id="' + o.id + '" data-cancel-num="' + escapeHtml(o.order_number) + '" style="display:inline-flex;align-items:center;padding:5px 10px;background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0;margin-right:6px">✕ إلغاء</span>' : '';
       return '<a href="' + getSiteUrl() + '?order=' + encodeURIComponent(o.order_number) + '" class="order-card" style="display:block;text-decoration:none;color:inherit"><div class="order-header"><span class="order-number">' + escapeHtml(o.order_number) + '</span><span class="order-status status-' + escapeHtml(o.status) + '">' + statusLabel + '</span></div><div style="font-size:.8rem;color:var(--muted)">' + new Date(o.created_at).toLocaleDateString('ar-EG') + ' • ' + itemsCount + ' منتج</div>' + thumbsHtml + '<div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);align-items:center"><span class="order-total">' + formatPrice(o.total) + '</span><div style="display:flex;gap:8px;align-items:center"><span style="font-size:.85rem;color:var(--accent);font-weight:600">عرض التفاصيل ←</span>' + cancelBtn + '</div></div></a>';
     }).join('');
 
@@ -1584,6 +1605,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   // ============ OTP ============
   let otpResendTimer = null;
   let otpCurrentPhone = null;
+  let otpCurrentCountryCode = '963';
 
   function openOtpModal() {
     closeOrders();
@@ -1594,6 +1616,8 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     $('#otpPhone').value = '';
     $('#otpCode').value = '';
     otpCurrentPhone = null;
+    otpCurrentCountryCode = '963';
+    selectOtpCountry('SY');
     if (otpResendTimer) { clearInterval(otpResendTimer); otpResendTimer = null; }
     setTimeout(() => $('#otpPhone').focus(), 200);
   }
@@ -1617,7 +1641,14 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     const rawPhone = $('#otpPhone').value.trim();
     const phone = normalizePhone(rawPhone);
     if (!phone) { toast('أدخل رقم الهاتف','error'); return; }
-    if (!/^9\d{8}$/.test(phone)) { toast('رقم الهاتف يجب أن يبدأ بـ 9 ويتكون من 9 أرقام','error'); return; }
+
+    const iso = $('#otpCountry').value || 'SY';
+    const countryObj = getCountryByIso(iso);
+    const countryCode = countryObj ? countryObj[2] : '963';
+    const countryDial = '+' + countryCode;
+
+    if (iso === 'SY' && !/^9\d{8}$/.test(phone)) { toast('رقم الهاتف السوري يجب أن يبدأ بـ 9 ويتكون من 9 أرقام','error'); return; }
+    if (iso !== 'SY' && !/^\d{6,15}$/.test(phone)) { toast('رقم الهاتف غير صالح','error'); return; }
 
     const btn = $('#otpSendBtn');
     btn.disabled = true;
@@ -1631,7 +1662,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
           'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
           'apikey': SUPABASE_ANON_KEY
         },
-        body: JSON.stringify({ phone: '963' + phone })
+        body: JSON.stringify({ phone: countryCode + phone, country_code: countryDial })
       });
 
       const data = await res.json();
@@ -1645,6 +1676,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
       }
 
       otpCurrentPhone = phone;
+      otpCurrentCountryCode = countryCode;
       $('#otpStep1').style.display = 'none';
       $('#otpStep2').style.display = 'block';
       $('#otpCode').value = '';
@@ -1692,7 +1724,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
           'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
           'apikey': SUPABASE_ANON_KEY
         },
-        body: JSON.stringify({ phone: '963' + otpCurrentPhone })
+        body: JSON.stringify({ phone: otpCurrentCountryCode + otpCurrentPhone, country_code: '+' + otpCurrentCountryCode })
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -1728,7 +1760,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
           'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
           'apikey': SUPABASE_ANON_KEY
         },
-        body: JSON.stringify({ phone: '963' + otpCurrentPhone, code: code })
+        body: JSON.stringify({ phone: otpCurrentCountryCode + otpCurrentPhone, country_code: '+' + otpCurrentCountryCode, code: code })
       });
 
       const data = await res.json();
@@ -1768,9 +1800,64 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     } catch(err) {
       console.error(err);
       toast('حدث خطأ، حاول مجددًا','error');
-      btn.disabled = false;
+      btn.disabled = true;
       btn.textContent = 'تحقق';
     }
+  }
+
+  // ============ OTP COUNTRY PICKER ============
+  let otpCountryMenuOpen = false;
+
+  function renderOtpCountryList(filter) {
+    const list = $('#otpCountryList');
+    if (!list) return;
+    const q = (filter || '').trim().toLowerCase();
+    const items = COUNTRIES.filter(c => {
+      if (!q) return true;
+      return c[1].toLowerCase().includes(q) || ('+' + c[2]).includes(q) || c[0].toLowerCase().includes(q);
+    });
+    if (!items.length) {
+      list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:.85rem">لا توجد نتائج</div>';
+      return;
+    }
+    const selectedIso = $('#otpCountry').value;
+    list.innerHTML = items.map(c =>
+      '<div class="co-country-item ' + (c[0]===selectedIso?'active':'') + '" data-iso="' + c[0] + '">' +
+        '<img class="co-flag-img" src="' + flagUrl(c[0]) + '" alt="" loading="lazy">' +
+        '<span class="co-country-item-name">' + escapeHtml(c[1]) + '</span>' +
+        '<span class="co-country-item-code">+' + c[2] + '</span>' +
+      '</div>'
+    ).join('');
+    $$('#otpCountryList .co-country-item').forEach(el => {
+      el.addEventListener('click', () => selectOtpCountry(el.dataset.iso));
+    });
+  }
+
+  function selectOtpCountry(iso) {
+    const c = getCountryByIso(iso);
+    if (!c) return;
+    $('#otpCountry').value = iso;
+    $('#otpCountryFlag').src = flagUrl(iso);
+    $('#otpCountryCode').textContent = '+' + c[2];
+    closeOtpCountryMenu();
+    const phoneEl = $('#otpPhone');
+    if (phoneEl) phoneEl.focus();
+  }
+
+  function openOtpCountryMenu() {
+    if (otpCountryMenuOpen) return;
+    otpCountryMenuOpen = true;
+    const search = $('#otpCountrySearch');
+    search.value = '';
+    renderOtpCountryList('');
+    $('#otpCountryMenu').style.display = 'block';
+    setTimeout(() => search.focus(), 50);
+  }
+
+  function closeOtpCountryMenu() {
+    otpCountryMenuOpen = false;
+    const menu = $('#otpCountryMenu');
+    if (menu) menu.style.display = 'none';
   }
 
   // ============ COUNTRY PICKER ============
@@ -1986,12 +2073,9 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     const freeShip = threshold > 0 && subtotal >= threshold;
     const actualFee = freeShip ? 0 : (isCod ? codFee : 0);
 
-
-
     const total = subtotal + actualFee;
     const tt = $('#coTotal'); if (tt) tt.textContent = formatPrice(total);
 
-    // شريط "الشحن المجاني"
     let shipBar = document.getElementById('freeShippingBar');
     if (threshold > 0 && !isPickup) {
       if (!shipBar) {
@@ -2146,7 +2230,6 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
       return;
     }
 
-    // ===== Determine WhatsApp number: category-specific or general =====
     let wa = null;
     try {
       const firstItem = state.cart[0];
@@ -2159,7 +2242,6 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
             const cleaned = String(catObj.whatsapp).replace(/\D/g, '');
             if (cleaned.length >= 8 && cleaned.length <= 15) {
               wa = cleaned;
-              console.log('[WHATSAPP] Using category number for:', catName, '->', wa);
             }
           }
         }
@@ -2167,7 +2249,6 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     } catch(e) { console.warn('Category WA lookup failed:', e); }
     if (!wa) {
       wa = getActiveWhatsAppNumber();
-      if (wa) console.log('[WHATSAPP] Using general number ->', wa);
     }
     if (!wa) {
       toast('لا يمكن إتمام الطلب حاليًا — لم يتم إعداد رقم واتساب. حاول لاحقًا.','error');
@@ -2345,7 +2426,6 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   });
   $('#sortSelect').addEventListener('change', e => { state.filters.sort = e.target.value; loadProducts(true); });
 
-  // ===== Mobile search placeholder =====
   function updateSearchPlaceholder() {
     const input = $('#searchInput');
     if (!input) return;
@@ -2392,7 +2472,6 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     }, { passive: true });
   }
 
-
   // OTP
   $('#openOtpBtn').addEventListener('click', openOtpModal);
   $('#closeOtpBtn').addEventListener('click', closeOtpModal);
@@ -2408,6 +2487,25 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   });
   $('#otpPhone').addEventListener('keypress', e => {
     if (e.key === 'Enter') sendOtpCode();
+  });
+
+  // OTP Country picker
+  const otpCountryBtn = $('#otpCountryBtn');
+  if (otpCountryBtn) {
+    otpCountryBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (otpCountryMenuOpen) closeOtpCountryMenu();
+      else openOtpCountryMenu();
+    });
+  }
+  const otpCountrySearch = $('#otpCountrySearch');
+  if (otpCountrySearch) {
+    otpCountrySearch.addEventListener('input', (e) => renderOtpCountryList(e.target.value));
+  }
+  document.addEventListener('click', (e) => {
+    if (otpCountryMenuOpen && !e.target.closest('#otpCountryMenu') && !e.target.closest('#otpCountryBtn')) {
+      closeOtpCountryMenu();
+    }
   });
 
   // Country picker
@@ -2447,6 +2545,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (countryMenuOpen) { closeCountryMenu(); return; }
+    if (otpCountryMenuOpen) { closeOtpCountryMenu(); return; }
     if ($('#mapModal').classList.contains('open')) { cancelMapModal(); return; }
     if ($('#otpModal').classList.contains('open')) { closeOtpModal(); return; }
   });
@@ -2480,4 +2579,3 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 </script>
 </body>
 </html>
-  
