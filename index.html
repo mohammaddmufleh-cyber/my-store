@@ -140,7 +140,7 @@ body.maintenance-on #addToCartFromModal{
 .product-image img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .product-card:hover .product-image img{transform:scale(1.04)}
 .product-badge{position:absolute;top:12px;right:12px;padding:4px 10px;background:var(--gold);color:#fff;font-size:.7rem;font-weight:700;border-radius:999px;z-index:2}
-.discount-ribbon{position:absolute;top:12px;left:12px;padding:4px 10px;background:var(--danger);color:#fff;font-size:.7rem;font-weight:700;border-radius:999px;z-index:2;box-shadow:0 2px 8px rgba(185,28,28,.35);letter-spacing:.02em}
+.discount-ribbon{position:absolute;top:12px;right:12px;padding:4px 10px;background:var(--danger);color:#fff;font-size:.7rem;font-weight:700;border-radius:999px;z-index:2;box-shadow:0 2px 8px rgba(185,28,28,.35);letter-spacing:.02em}
 .wish-btn{position:absolute;top:10px;left:10px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-sm);cursor:pointer;z-index:3;transition:transform .15s}
 .wish-btn:hover{transform:scale(1.1)}
 .wish-btn svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;transition:all .15s}
@@ -415,7 +415,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   .wish-btn,.share-btn{width:32px;height:32px}
   .share-btn{left:48px}
   .wish-btn svg,.share-btn svg{width:15px;height:15px}
-  .discount-ribbon{top:8px;left:8px;font-size:.65rem;padding:3px 8px}
+  .discount-ribbon{top:8px;right:8px;font-size:.65rem;padding:3px 8px}
   .filters-bar{margin-bottom:20px}
   .chip{padding:7px 12px;font-size:.8rem}
   .footer{padding:40px 0 24px;margin-top:60px}
@@ -462,6 +462,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   .products-grid{gap:10px}
   .product-name{font-size:.8rem}
 }
+.product-badge + .discount-ribbon { top: 42px; }
 </style>
 </head>
 <body>
