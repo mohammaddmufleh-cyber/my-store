@@ -30,8 +30,8 @@ input,select,textarea{font-family:inherit;font-size:1rem;color:inherit}
 
 .header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
 .header-inner{display:flex;align-items:center;justify-content:space-between;padding:8px 0;gap:24px}
-.logo{font-size:1.5rem;font-weight:700;color:var(--accent);text-decoration:none;letter-spacing:-.02em;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;height:72px;overflow:hidden;max-width:180px}
-.logo img{height:180px;width:auto;display:block;max-width:none}
+.logo{font-size:1.5rem;font-weight:700;color:var(--accent);text-decoration:none;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
+.logo img{height:85px;width:auto;display:block;object-fit:contain}
 .logo span{display:inline-block;color:var(--accent)}
 .nav-actions{display:flex;align-items:center;gap:4px}
 .icon-btn{position:relative;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:var(--r);transition:background .15s}
@@ -384,11 +384,11 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 
 @media(max-width:1024px){.products-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:768px){
-  .header-inner{padding:6px 0;gap:12px;flex-wrap:wrap}
-  .logo{font-size:1.25rem}
-  .logo{height:54px}
+  .header-inner{padding:8px 0;gap:12px;flex-wrap:wrap}
+.logo{font-size:1.25rem}
+.logo img{height:60px}
   .logo img{height:140px}
-  .search-wrap{display:block !important;max-width:none;flex:1;order:3;width:100%;margin-top:8px}
+  .search-wrap{display:block !important;flex: 0 0 100% !important;max-width:100%;order:3;width:100%;margin-top:8px}
   .nav-actions{gap:2px}
   .icon-btn{width:36px;height:36px}
   .container{padding:0 14px}
