@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root{--bg:#F4F5F7;--surface:#FFF;--sidebar:#0F1419;--sidebar-hover:#1A2028;--sidebar-active:#1A4D3A;--ink:#0F0F0F;--muted:#6B7280;--border:#E5E7EB;--accent:#1A4D3A;--accent-h:#133A2C;--gold:#B8894A;--danger:#DC2626;--success:#16A34A;--warning:#D97706;--info:#2563EB;--r:8px;--r-sm:6px;--r-lg:12px;--sh-sm:0 1px 2px rgba(0,0,0,.04);--sh-md:0 4px 12px rgba(0,0,0,.06);--sh-lg:0 12px 32px rgba(0,0,0,.15)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -273,6 +274,10 @@ tr:hover td{background:#FAFBFC}
 .blocked-reason{font-size:.8rem;color:var(--muted);margin-top:4px;font-style:italic}
 .blocked-date{font-size:.75rem;color:var(--muted);margin-top:6px}
 .owner-only{display:none}
+#adminMaintBanner{display:none;background:#DC2626;color:#fff;padding:10px;text-align:center;font-weight:700;font-size:.9rem}
+.latest-order-card{background:#F0F5F1;border:1px solid #86EFAC;border-radius:8px;padding:16px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.latest-order-card h4{color:#065F46;margin:0;font-size:1rem}
+.latest-order-card p{color:#065F46;margin:4px 0 0;font-size:.85rem}
 @media print {
   body * { visibility: hidden !important; }
   #orderDetailBody, #orderDetailBody * { visibility: visible !important; }
@@ -304,7 +309,9 @@ tr:hover td{background:#FAFBFC}
 @media(max-width:768px){.form-grid,.form-grid.three{grid-template-columns:1fr}.modal-overlay{padding:0}.modal-box{border-radius:0;min-height:100vh}.modal-header,.modal-footer{border-radius:0}.modal-body{max-height:none}.topbar h1{font-size:1.4rem}.dynamic-item{flex-wrap:wrap}.review-card{margin:12px 16px}}
 
 </style>
+</head>
 <body>
+  <div id="adminMaintBanner">⚠️ المتجر في وضع الصيانة — الزبائن لا يستطيعون الطلب حالياً</div>
 <div id="loginScreen">
   <div class="login-card">
     <div class="login-logo">م</div>
@@ -366,6 +373,22 @@ tr:hover td{background:#FAFBFC}
           <div class="stat-value" id="statRevenue">—</div>
         </div>
         <div class="stat-card"><div class="stat-card-header"><div class="stat-icon purple"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div></div><div class="stat-label">إجمالي المشاهدات</div><div class="stat-value" id="statViews">—</div></div>
+      </div>
+            <!-- أحدث طلب -->
+      <div id="latestOrderBox" class="latest-order-card" style="display:none">
+        <div>
+          <h4>🔔 أحدث طلب</h4>
+          <p id="latestOrderInfo">—</p>
+        </div>
+        <button class="btn btn-primary" id="viewLatestOrderBtn">عرض الطلب</button>
+      </div>
+
+      <!-- المخطط البياني -->
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">مبيعات آخر 7 أيام</div><div class="card-title-sub">إجمالي قيمة الطلبات (المؤكدة والمسلمة)</div></div></div>
+        <div style="padding:20px; height:300px; position:relative">
+          <canvas id="salesChart"></canvas>
+        </div>
       </div>
       <div class="card">
         <div class="card-header"><div><div class="card-title">أعلى المنتجات مشاهدةً</div><div class="card-title-sub">المنتجات الأكثر تفاعلًا</div></div></div>
@@ -924,21 +947,22 @@ tr:hover td{background:#FAFBFC}
   function openLightbox(url){if(!url)return;$('#lightboxImg').src=url;$('#imageLightbox').classList.add('show');document.body.style.overflow='hidden'}
   function closeLightbox(){$('#imageLightbox').classList.remove('show');$('#lightboxImg').src='';document.body.style.overflow=''}
 
-  function playNotificationSound(){
+    function playNotificationSound(){
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, now);
-      osc.frequency.setValueAtTime(1100, now + 0.15);
-      gain.gain.setValueAtTime(0.35, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-      osc.start(now);
-      osc.stop(now + 0.5);
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + (i * 0.1));
+        gain.gain.setValueAtTime(0.3, now + (i * 0.1));
+        gain.gain.exponentialRampToValueAtTime(0.01, now + (i * 0.1) + 0.3);
+        osc.start(now + (i * 0.1));
+        osc.stop(now + (i * 0.1) + 0.3);
+      });
     } catch(e) { console.warn('Audio:', e); }
   }
   function startOrderPolling(){
@@ -1049,6 +1073,64 @@ tr:hover td{background:#FAFBFC}
     const resetAll = document.getElementById('resetAllRevenueBtn');
     if (resetAll) resetAll.style.display = state.isOwner ? '' : 'none';
   }
+    let myChart = null;
+  async function loadChartsAndLatest() {
+    try {
+      const { data: latestOrders } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(1);
+      const latestBox = document.getElementById('latestOrderBox');
+      if (latestOrders && latestOrders.length > 0) {
+        const o = latestOrders[0];
+        latestBox.style.display = 'flex';
+        document.getElementById('latestOrderInfo').textContent = 'طلب رقم ' + o.order_number + ' | ' + o.customer_name + ' | ' + new Date(o.created_at).toLocaleTimeString('ar-EG');
+        document.getElementById('viewLatestOrderBtn').onclick = () => {
+          switchPage('orders');
+          setTimeout(() => openOrderDetail(o.id), 500);
+        };
+      } else {
+        latestBox.style.display = 'none';
+      }
+
+      const { data: orders } = await sb.from('orders').select('total, created_at, status').in('status', ['confirmed', 'delivered']);
+      const last7Days = [...Array(7)].map((_, i) => {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        return d.toISOString().split('T')[0];
+      }).reverse();
+
+      const dailyTotals = last7Days.map(dateStr => {
+        return (orders || []).filter(o => o.created_at.startsWith(dateStr)).reduce((sum, o) => sum + Number(o.total || 0), 0);
+      });
+
+      const labels = last7Days.map(d => {
+        const date = new Date(d);
+        return date.toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric' });
+      });
+
+      const ctx = document.getElementById('salesChart').getContext('2d');
+      if (myChart) myChart.destroy();
+      myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'المبيعات',
+            data: dailyTotals,
+            backgroundColor: '#1A4D3A',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { callback: v => v.toLocaleString('ar-EG') } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    } catch (e) { console.error('Chart error:', e); }
+  }
 
   async function checkSession(){
     try{
@@ -1071,12 +1153,31 @@ tr:hover td{background:#FAFBFC}
     }catch(e){console.error(e);showLoginScreen()}
   }
   function showLoginScreen(){$('#loginScreen').style.display='flex';$('#dashboard').classList.remove('show')}
-  function showDashboard(){
+    function showDashboard(){
     $('#loginScreen').style.display='none';
     $('#dashboard').classList.add('show');
     $('#userEmail').textContent=state.user?.email||'—';
     applyOwnerVisibility();
     switchPage('dashboard');
+
+    const maintBanner = document.getElementById('adminMaintBanner');
+    if (maintBanner && state.settings) {
+      maintBanner.style.display = state.settings.maintenance_mode ? 'block' : 'none';
+    }
+    
+    const topbar = document.querySelector('.topbar');
+    if (topbar && !document.getElementById('copyLinkBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'copyLinkBtn';
+      btn.className = 'btn btn-ghost';
+      btn.style.marginRight = '8px';
+      btn.innerHTML = '🔗 نسخ رابط المتجر';
+      btn.onclick = () => {
+        navigator.clipboard.writeText(window.location.origin.replace('/admin.html', ''));
+        toast('تم نسخ رابط المتجر ✓');
+      };
+      topbar.appendChild(btn);
+    }
   }
   function showLoginError(msg){const el=$('#loginError');el.textContent=msg;el.style.display='block'}
   function hideLoginError(){$('#loginError').style.display='none'}
@@ -1177,7 +1278,7 @@ tr:hover td{background:#FAFBFC}
     else if(page==='whatsapp')loadWhatsapp();
     else if(page==='districts')loadDistrictsPage();
     else if(page==='settings')loadSettings();
-    else if(page==='dashboard'){loadDashboardStats();loadTopProducts()}
+    else if(page==='dashboard'){loadDashboardStats();loadTopProducts();loadChartsAndLatest()}
     $('#sidebar').classList.remove('open');
   }
 
