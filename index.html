@@ -463,14 +463,6 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   .product-name{font-size:.8rem}
 }
 .product-badge + .discount-ribbon { top: 42px; }
-/* ===== Policy Pages ===== */
-.policy-page-container{padding:40px 20px;max-width:800px;margin:0 auto;min-height:60vh}
-.policy-page-container h1{font-size:2rem;font-weight:700;margin-bottom:24px;color:var(--accent)}
-.policy-page-container h2{font-size:1.25rem;font-weight:700;margin:24px 0 12px;color:var(--ink)}
-.policy-page-container p{font-size:1rem;color:var(--muted);line-height:1.8;margin-bottom:16px}
-.policy-page-container ul{padding-right:20px;margin-bottom:16px;color:var(--muted);line-height:1.8}
-.policy-back-btn{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;color:var(--accent);font-weight:600;text-decoration:none}
-.policy-back-btn:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -507,10 +499,6 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   </div>
 </header>
 
-<main class="policy-page-container" id="policyPage" style="display:none">
-  <a href="#" class="policy-back-btn" id="policyBackBtn">← العودة للمتجر</a>
-  <div id="policyContent"></div>
-</main>
 <main class="container">
   <section class="hero">
     <div>
@@ -569,36 +557,32 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 </main>
 
 <footer class="footer">
-      <div class="footer-grid">
-      <div class="footer-brand">
-        <h3 id="footerStoreName">أصيل</h3>
-        <p>نقدم لك أفضل المنتجات المختارة بعناية، مع خدمة عملاء مميزة وشحن سريع لجميع المناطق.</p>
-      </div>
-      
-      <div class="footer-col">
-        <h4>المتجر</h4>
-        <ul>
-          <li><a href="#products">جميع المنتجات</a></li>
-        </ul>
-      </div>
-      
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><h3 id="footerStoreName">المتجر</h3><p>نقدم لك أفضل المنتجات المختارة بعناية، مع خدمة عملاء مميزة وشحن سريع لجميع المناطق.</p></div>
+      <div class="footer-col"><h4>المتجر</h4><ul>
+        <li><a href="#products">جميع المنتجات</a></li>
+        <li class="footer-cat-item" style="display:none"><a href="#" data-cat="">—</a></li>
+      </ul></div>
       <div class="footer-col">
         <h4>المساعدة</h4>
         <ul id="footerHelpList">
           <li id="footerWhatsappItem" style="display:none"><a href="#" id="footerWhatsapp" target="_blank">تواصل واتساب</a></li>
           <li id="footerEmailItem" style="display:none"><a href="#" id="footerEmail">تواصل بالبريد</a></li>
-          <li><a href="?p=returns">سياسة الإرجاع</a></li>
+          <li><a href="#">سياسة الإرجاع</a></li>
+          <li><a href="#">الشحن والتوصيل</a></li>
         </ul>
       </div>
-      
-      <div class="footer-col">
-        <h4>قانوني</h4>
-        <ul>
-          <li><a href="?p=terms">الشروط والأحكام</a></li>
-          <li><a href="?p=privacy">سياسة الخصوصية</a></li>
-        </ul>
-      </div>
+      <div class="footer-col"><h4>قانوني</h4><ul>
+        <li><a href="#">الشروط والأحكام</a></li>
+        <li><a href="#">سياسة الخصوصية</a></li>
+      </ul></div>
     </div>
+    <div class="footer-bottom">
+      <span id="footerCopyright">© 2026 المتجر.</span>
+      <span>صُنع بـ ♥</span>
+    </div>
+  </div>
 </footer>
 
 <div class="drawer-backdrop" id="cartBackdrop"></div>
@@ -978,8 +962,6 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 
   const orderParam = new URLSearchParams(window.location.search).get('order');
   if (orderParam) { showTrackingPage(orderParam); return; }
-  const policyParam = new URLSearchParams(window.location.search).get('p');
-  if (policyParam) { showPolicyPage(policyParam); return; } 
 
   // ============ STATE ============
   const state = {
@@ -2604,30 +2586,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
       console.error(e);
       $('#productsGrid').innerHTML = '<div class="empty-state" style="grid-column:1/-1"><p>تعذر تحميل المتجر.</p></div>';
     }
-      
-    // ============ POLICY PAGE ============
-  function showPolicyPage(p) {
-    const mainStore = document.querySelector('main.container');
-    const policyPage = document.getElementById('policyPage');
-    if (mainStore && policyPage) {
-      mainStore.style.display = 'none';
-      policyPage.style.display = 'block';
-      
-      const policies = {
-        'privacy': '<h1>سياسة الخصوصية</h1><p>نحن نولي أهمية قصوى لخصوصية زبائننا. توضح هذه السياسة كيف نجمع ونستخدم ونحمي معلوماتك الشخصية.</p><h2>1. المعلومات التي نجمعها</h2><p>نجمع المعلومات التي تقدمها لنا طواعية عند إتمام الطلب، مثل: الاسم، رقم الهاتف، العنوان، والموقع الجغرافي (اختياري).</p><h2>2. كيف نستخدم معلوماتك</h2><p>نستخدم معلوماتك فقط لتنفيذ طلبك، والتواصل معك بخصوصه عبر الواتساب، وتحسين جودة خدماتنا.</p><h2>3. حماية البيانات</h2><p>نحن لا نشارك معلوماتك مع أي طرف ثالث. جميع البيانات محفوظة بشكل آمن.</p>',
-        'terms': '<h1>الشروط والأحكام</h1><p>باستخدامك لمتجرنا، فإنك توافق على الشروط التالية:</p><h2>1. الطلبات</h2><p>يحق لنا رفض أو إلغاء أي طلب في حال وجود شك في صحة البيانات أو لأي سبب آخر.</p><h2>2. الأسعار</h2><p>جميع الأسعار معروضة بالعملة المحددة في المتجر، وقد تخضع للتغيير دون إشعار مسبق.</p><h2>3. المسؤولية</h2><p>المتجر غير مسؤول عن أي تأخير في التوصيل ناتج عن ظروف خارجة عن إرادتنا (مثل الأحوال الجوية أو ظروف البلد).</p>',
-        'returns': '<h1>سياسة الإرجاع</h1><p>رضاكم هو هدفنا الأول. يمكنك إرجاع المنتج وفق الشروط التالية:</p><h2>1. مدة الإرجاع</h2><p>يحق لك إرجاع المنتج خلال 14 يوماً من تاريخ الاستلام.</p><h2>2. حالة المنتج</h2><p>يجب أن يكون المنتج في حالته الأصلية، غير مستخدم، ومغلفاً بتغليفه الأصلي.</p><h2>3. طريقة الإرجاع</h2><p>يرجى التواصل معنا عبر الواتساب أو أرقام التواصل الموضوعة في المتجر لترتيب عملية الإرجاع.</p>'
-      };
-      
-      document.getElementById('policyContent').innerHTML = policies[p] || '<h1>الصفحة غير موجودة</h1>';
-      document.title = 'أصيل - ' + (p === 'privacy' ? 'سياسة الخصوصية' : p === 'terms' ? 'الشروط والأحكام' : 'سياسة الإرجاع');
-      
-      document.getElementById('policyBackBtn').addEventListener('click', (e) => {
-        e.preventDefault();
-        window.location.href = getSiteUrl();
-      });
-    }
-  }
+  })();
 })();
 </script>
 </body>
