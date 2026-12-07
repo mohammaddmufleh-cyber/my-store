@@ -383,9 +383,17 @@ tr:hover td{background:#FAFBFC}
         <button class="btn btn-primary" id="viewLatestOrderBtn">عرض الطلب</button>
       </div>
 
-      <!-- المخطط البياني -->
+            <!-- المخطط البياني -->
       <div class="card">
-        <div class="card-header"><div><div class="card-title">مبيعات آخر 7 أيام</div><div class="card-title-sub">إجمالي قيمة الطلبات (المؤكدة والمسلمة)</div></div></div>
+        <div class="card-header">
+          <div><div class="card-title">إحصائيات المبيعات</div><div class="card-title-sub">قيمة الطلبات (المؤكدة والمسلمة)</div></div>
+          <div style="display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:8px">
+            <button class="btn btn-sm chart-period-btn" data-period="day" style="padding:4px 12px;background:transparent">اليوم</button>
+            <button class="btn btn-sm chart-period-btn active" data-period="week" style="padding:4px 12px;background:var(--surface);color:var(--accent)">أسبوع</button>
+            <button class="btn btn-sm chart-period-btn" data-period="month" style="padding:4px 12px;background:transparent">شهر</button>
+            <button class="btn btn-sm chart-period-btn" data-period="year" style="padding:4px 12px;background:transparent">سنة</button>
+          </div>
+        </div>
         <div style="padding:20px; height:300px; position:relative">
           <canvas id="salesChart"></canvas>
         </div>
@@ -1073,9 +1081,12 @@ tr:hover td{background:#FAFBFC}
     const resetAll = document.getElementById('resetAllRevenueBtn');
     if (resetAll) resetAll.style.display = state.isOwner ? '' : 'none';
   }
-    let myChart = null;
+      let myChart = null;
+  let chartPeriod = 'week';
+
   async function loadChartsAndLatest() {
     try {
+      // 1. أحدث طلب
       const { data: latestOrders } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(1);
       const latestBox = document.getElementById('latestOrderBox');
       if (latestOrders && latestOrders.length > 0) {
@@ -1090,21 +1101,57 @@ tr:hover td{background:#FAFBFC}
         latestBox.style.display = 'none';
       }
 
+      // 2. المخطط البياني
       const { data: orders } = await sb.from('orders').select('total, created_at, status').in('status', ['confirmed', 'delivered']);
-      const last7Days = [...Array(7)].map((_, i) => {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        return d.toISOString().split('T')[0];
-      }).reverse();
+      const now = new Date();
+      let labels = [];
+      let dailyTotals = [];
 
-      const dailyTotals = last7Days.map(dateStr => {
-        return (orders || []).filter(o => o.created_at.startsWith(dateStr)).reduce((sum, o) => sum + Number(o.total || 0), 0);
-      });
-
-      const labels = last7Days.map(d => {
-        const date = new Date(d);
-        return date.toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric' });
-      });
+      if (chartPeriod === 'day') {
+        // آخر 24 ساعة (مقسمة إلى 6 فترات كل 4 ساعات)
+        const periods = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'];
+        labels = periods;
+        dailyTotals = periods.map((_, i) => {
+          const startHour = i * 4;
+          const endHour = startHour + 4;
+          return (orders || []).filter(o => {
+            const d = new Date(o.created_at);
+            return d.toDateString() === now.toDateString() && d.getHours() >= startHour && d.getHours() < endHour;
+          }).reduce((sum, o) => sum + Number(o.total || 0), 0);
+        });
+      } else if (chartPeriod === 'week') {
+        const last7Days = [...Array(7)].map((_, i) => {
+          const d = new Date(); d.setDate(d.getDate() - i); return d.toISOString().split('T')[0];
+        }).reverse();
+        labels = last7Days.map(d => new Date(d).toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric' }));
+        dailyTotals = last7Days.map(dateStr => (orders || []).filter(o => o.created_at.startsWith(dateStr)).reduce((sum, o) => sum + Number(o.total || 0), 0));
+      } else if (chartPeriod === 'month') {
+        // آخر 30 يوم (مقسمة إلى 4 أسابيع)
+        labels = ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'];
+        dailyTotals = [0, 0, 0, 0];
+        (orders || []).forEach(o => {
+          const d = new Date(o.created_at);
+          const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+          if (diffDays < 28 && diffDays >= 0) {
+            const weekIdx = Math.floor(diffDays / 7);
+            dailyTotals[3 - weekIdx] += Number(o.total || 0);
+          }
+        });
+      } else if (chartPeriod === 'year') {
+        // آخر 12 شهر
+        const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+        labels = [...Array(12)].map((_, i) => {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          return months[d.getMonth()];
+        }).reverse();
+        dailyTotals = [...Array(12)].map((_, i) => {
+          const targetDate = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
+          return (orders || []).filter(o => {
+            const d = new Date(o.created_at);
+            return d.getMonth() === targetDate.getMonth() && d.getFullYear() === targetDate.getFullYear();
+          }).reduce((sum, o) => sum + Number(o.total || 0), 0);
+        });
+      }
 
       const ctx = document.getElementById('salesChart').getContext('2d');
       if (myChart) myChart.destroy();
@@ -1120,8 +1167,7 @@ tr:hover td{background:#FAFBFC}
           }]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
             y: { beginAtZero: true, ticks: { callback: v => v.toLocaleString('ar-EG') } },
@@ -1129,6 +1175,24 @@ tr:hover td{background:#FAFBFC}
           }
         }
       });
+
+      // ربط أزرار التبديل
+      document.querySelectorAll('.chart-period-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.preventDefault();
+          chartPeriod = btn.dataset.period;
+          document.querySelectorAll('.chart-period-btn').forEach(b => {
+            b.classList.remove('active');
+            b.style.background = 'transparent';
+            b.style.color = 'var(--ink)';
+          });
+          btn.classList.add('active');
+          btn.style.background = 'var(--surface)';
+          btn.style.color = 'var(--accent)';
+          loadChartsAndLatest();
+        };
+      });
+
     } catch (e) { console.error('Chart error:', e); }
   }
 
