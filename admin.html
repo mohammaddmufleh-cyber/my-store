@@ -1087,7 +1087,7 @@ tr:hover td{background:#FAFBFC}
     const resetAll = document.getElementById('resetAllRevenueBtn');
     if (resetAll) resetAll.style.display = state.isOwner ? '' : 'none';
   }
-       let myChart = null;
+    let myChart = null;
   let chartPeriod = 'week';
 
   async function loadChartsAndLatest() {
@@ -1107,8 +1107,34 @@ tr:hover td{background:#FAFBFC}
         latestBox.style.display = 'none';
       }
 
-      // 2. المخطط البياني
-      const { data: orders } = await sb.from('orders').select('total, created_at, status').in('status', ['confirmed', 'delivered']);
+      // 2. تجهيز الأقسام والمنتجات للمدير المحدود
+      let allowedProductIds = null;
+      if (!state.isOwner && !state.isGeneralAdmin) {
+        const allowedCats = Array.isArray(state.myCategories) ? state.myCategories : [];
+        if (allowedCats.length > 0) {
+          const { data: prods } = await sb.from('products').select('id').in('category', allowedCats);
+          allowedProductIds = new Set((prods || []).map(p => p.id));
+        } else {
+          allowedProductIds = new Set(); // مدير بدون أقسام
+        }
+      }
+
+      // دالة مساعدة لحساب قيمة الطلب (حسب الصلاحية)
+      const getOrderValue = (o) => {
+        if (allowedProductIds === null) {
+          return Number(o.total || 0); // المالك والمدير العام
+        }
+        let sum = 0;
+        (o.items || []).forEach(it => {
+          if (allowedProductIds.has(it.id)) {
+            sum += Number(it.price || 0) * Number(it.qty || 1);
+          }
+        });
+        return sum;
+      };
+
+      // 3. جلب الطلبات (مع items لحساب قيمة القسم)
+      const { data: orders } = await sb.from('orders').select('total, created_at, status, items').in('status', ['confirmed', 'delivered']);
       const now = new Date();
       let labels = [];
       let dailyTotals = [];
@@ -1122,14 +1148,14 @@ tr:hover td{background:#FAFBFC}
           return (orders || []).filter(o => {
             const d = new Date(o.created_at);
             return d.toDateString() === now.toDateString() && d.getHours() >= startHour && d.getHours() < endHour;
-          }).reduce((sum, o) => sum + Number(o.total || 0), 0);
+          }).reduce((sum, o) => sum + getOrderValue(o), 0);
         });
       } else if (chartPeriod === 'week') {
         const last7Days = [...Array(7)].map((_, i) => {
           const d = new Date(); d.setDate(d.getDate() - i); return d.toISOString().split('T')[0];
         }).reverse();
         labels = last7Days.map(d => new Date(d).toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric' }));
-        dailyTotals = last7Days.map(dateStr => (orders || []).filter(o => o.created_at.startsWith(dateStr)).reduce((sum, o) => sum + Number(o.total || 0), 0));
+        dailyTotals = last7Days.map(dateStr => (orders || []).filter(o => o.created_at.startsWith(dateStr)).reduce((sum, o) => sum + getOrderValue(o), 0));
       } else if (chartPeriod === 'month') {
         labels = ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'];
         dailyTotals = [0, 0, 0, 0];
@@ -1138,7 +1164,7 @@ tr:hover td{background:#FAFBFC}
           const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
           if (diffDays < 28 && diffDays >= 0) {
             const weekIdx = Math.floor(diffDays / 7);
-            dailyTotals[3 - weekIdx] += Number(o.total || 0);
+            dailyTotals[3 - weekIdx] += getOrderValue(o);
           }
         });
       } else if (chartPeriod === 'year') {
@@ -1152,7 +1178,7 @@ tr:hover td{background:#FAFBFC}
           return (orders || []).filter(o => {
             const d = new Date(o.created_at);
             return d.getMonth() === targetDate.getMonth() && d.getFullYear() === targetDate.getFullYear();
-          }).reduce((sum, o) => sum + Number(o.total || 0), 0);
+          }).reduce((sum, o) => sum + getOrderValue(o), 0);
         });
       } else if (chartPeriod === 'custom') {
         const dateVal = document.getElementById('customChartDate').value;
@@ -1168,7 +1194,7 @@ tr:hover td{background:#FAFBFC}
               const d = new Date(o.created_at);
               const dateStr = d.toISOString().split('T')[0];
               return dateStr === dateVal && d.getHours() >= startHour && d.getHours() < endHour;
-            }).reduce((sum, o) => sum + Number(o.total || 0), 0);
+            }).reduce((sum, o) => sum + getOrderValue(o), 0);
           });
         }
       }
