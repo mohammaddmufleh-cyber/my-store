@@ -2552,6 +2552,15 @@ tr:hover td{background:#FAFBFC}
       if (error) throw error;
       const map = {};
       (data || []).forEach(r => { map[r.category] = r; });
+
+      // تصفية الخريطة حسب صلاحيات المدير المحدود
+      if(!state.isOwner && !state.isGeneralAdmin){
+        const allowed = Array.isArray(state.myCategories) ? state.myCategories : [];
+        Object.keys(map).forEach(cat => {
+          if (!allowed.includes(cat)) delete map[cat];
+        });
+      }
+
       let allCats = state.categories.map(c => c.name);
       if(!state.isOwner && !state.isGeneralAdmin){
         const allowed = Array.isArray(state.myCategories) ? state.myCategories : [];
