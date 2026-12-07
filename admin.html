@@ -278,12 +278,15 @@ tr:hover td{background:#FAFBFC}
 .latest-order-card{background:#F0F5F1;border:1px solid #86EFAC;border-radius:8px;padding:16px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .latest-order-card h4{color:#065F46;margin:0;font-size:1rem}
 .latest-order-card p{color:#065F46;margin:4px 0 0;font-size:.85rem}
+#printLabel{display:none}
 @media print {
-  body * { visibility: hidden !important; }
-  #orderDetailBody, #orderDetailBody * { visibility: visible !important; }
-  #orderDetailBody { position: absolute; top: 0; right: 0; left: 0; padding: 20px !important; }
-  .modal-header, .modal-footer, .modal-close { display: none !important; }
-  .order-item-row { page-break-inside: avoid; }
+  body.printing-label * { visibility: hidden !important; }
+  body.printing-label #printLabel, body.printing-label #printLabel * { visibility: visible !important; }
+  body.printing-label #printLabel { display: block !important; position: absolute; top: 0; right: 0; left: 0; padding: 20px; background:#fff; color:#000 }
+  body.printing-invoice * { visibility: hidden !important; }
+  body.printing-invoice #orderDetailBody, body.printing-invoice #orderDetailBody * { visibility: visible !important; }
+  body.printing-invoice #orderDetailBody { position: absolute; top: 0; right: 0; left: 0; padding: 20px !important; }
+  body.printing-invoice .modal-header, body.printing-invoice .modal-footer, body.printing-invoice .modal-close { display: none !important; }
 }
 .invoice-print-btn { background: #1A4D3A; color: #fff; }
 
@@ -552,6 +555,7 @@ tr:hover td{background:#FAFBFC}
     <div class="page" id="page-settings">
       <div class="card">
         <div class="card-header"><div><div class="card-title">إعدادات المتجر</div><div class="card-title-sub">اسم المتجر، العملة، التواصل، الدفع، والمحتوى</div></div></div>
+        <div id="printLabel"></div>
         <div class="modal-body" style="padding:24px 28px;max-height:none">
 
           <div class="form-section owner-only" id="section-maintenance">
@@ -798,7 +802,7 @@ tr:hover td{background:#FAFBFC}
   <div class="modal-box wide">
     <div class="modal-header"><h2 class="modal-title">تفاصيل الطلب</h2><button class="modal-close" id="closeOrderDetailBtn"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
     <div class="modal-body" id="orderDetailBody"><div style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</div></div>
-    <div class="modal-footer"><button class="btn btn-ghost" id="closeOrderDetailFooterBtn">إغلاق</button><button class="btn invoice-print-btn" id="printInvoiceBtn"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> طباعة</button><button class="btn btn-danger" id="blockOrderCustomerBtn" style="display:none">حظر الزبون</button><button class="btn btn-primary" id="saveOrderStatusBtn" style="display:none">حفظ الحالة</button></div>
+    <div class="modal-footer"><button class="btn btn-ghost" id="closeOrderDetailFooterBtn">إغلاق</button><button class="btn" id="printLabelBtn" style="background:#B8894A;color:#fff">🏷️ طباعة ملصق الشحنة</button><button class="btn invoice-print-btn" id="printInvoiceBtn"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> طباعة</button><button class="btn btn-danger" id="blockOrderCustomerBtn" style="display:none">حظر الزبون</button><button class="btn btn-primary" id="saveOrderStatusBtn" style="display:none">حفظ الحالة</button></div>
   </div>
 </div>
 
@@ -2219,6 +2223,30 @@ tr:hover td{background:#FAFBFC}
     const deliveryFeeHtml=pm==='cod'&&Number(order.delivery_fee)>0?`<div class="order-delivery-row"><span>🚚 أجور التوصيل</span><span>${fmtPrice(order.delivery_fee)}</span></div>`:'';
     const pmBadgeHtml=`<div style="margin-bottom:12px"><span class="payment-badge ${getPaymentBadgeClass(pm)}" style="font-size:.95rem;padding:8px 14px">${getPaymentLabel(pm)}</span></div>`;
     body.innerHTML=`<div class="order-detail-grid"><div class="order-detail-header"><div><div class="order-detail-number">${escapeHtml(order.order_number)}</div><div class="order-detail-date">${fmtDate(order.created_at)}</div></div><span class="badge-pill ${getStatusBadgeClass(order.status)}">${getStatusLabel(order.status)}</span></div><div class="order-detail-info-grid"><div class="order-info-box"><h4>الاسم الكامل</h4><p>${escapeHtml(order.customer_name)}</p></div>${phoneHtml}${cityDistrict}<div class="order-info-box" style="grid-column:1/-1"><h4>العنوان التفصيلي</h4><p>${escapeHtml(order.customer_address||'—')}</p></div>${order.customer_notes?`<div class="order-info-box" style="grid-column:1/-1"><h4>ملاحظات</h4><p>${escapeHtml(order.customer_notes)}</p></div>`:''}${tokenHtml}${mapHtml}</div><div>${pmBadgeHtml}<div class="form-section-title">المنتجات (${items.length})</div><div class="order-items-list">${itemsHtml||'<p style="padding:12px;color:var(--muted)">لا توجد منتجات</p>'}</div></div><div class="order-detail-total"><span>الإجمالي</span><span>${fmtPrice(order.total)}</span></div>${deliveryFeeHtml}<div><div class="form-section-title">تغيير الحالة</div><div class="order-status-select"><select id="orderStatusSelect"><option value="pending" ${order.status==='pending'?'selected':''}>قيد المراجعة</option><option value="confirmed" ${order.status==='confirmed'?'selected':''}>تم التأكيد</option><option value="shipped" ${order.status==='shipped'?'selected':''}>تم الشحن</option><option value="delivered" ${order.status==='delivered'?'selected':''}>تم التسليم</option><option value="cancelled" ${order.status==='cancelled'?'selected':''}>ملغى</option></select></div></div></div>`;
+        const labelEl = document.getElementById('printLabel');
+    if (labelEl) {
+      const storeName = escapeHtml(state.settings?.store_name || 'أصيل');
+      labelEl.innerHTML = 
+        '<div style="font-family:Cairo,sans-serif;direction:rtl;border:3px solid #000;padding:20px;max-width:600px;margin:0 auto">' +
+          '<div style="text-align:center;border-bottom:2px dashed #000;padding-bottom:12px;margin-bottom:16px">' +
+            '<div style="font-size:1.6rem;font-weight:700">' + storeName + '</div>' +
+            '<div style="font-size:.85rem;color:#555">ملصق عنوان الشحنة</div>' +
+          '</div>' +
+          '<div style="font-size:1.3rem;font-weight:700;text-align:center;margin-bottom:16px">طلب #' + escapeHtml(order.order_number) + '</div>' +
+          '<div style="font-size:1.1rem;line-height:2">' +
+            '<div><strong>الاسم:</strong> ' + escapeHtml(order.customer_name) + '</div>' +
+            '<div><strong>الهاتف:</strong> <span style="font-family:monospace;direction:ltr;display:inline-block">' + escapeHtml((order.country_code||'') + ' ' + (order.customer_phone||'')) + '</span></div>' +
+            '<div><strong>المحافظة:</strong> ' + escapeHtml(order.city||'—') + '</div>' +
+            '<div><strong>الحي/المدينة:</strong> ' + escapeHtml(order.district||'—') + '</div>' +
+            '<div><strong>العنوان:</strong> ' + escapeHtml(order.customer_address||'—') + '</div>' +
+            (order.customer_notes ? '<div><strong>ملاحظات:</strong> ' + escapeHtml(order.customer_notes) + '</div>' : '') +
+          '</div>' +
+          '<div style="margin-top:20px;padding-top:12px;border-top:2px dashed #000;font-size:1.4rem;font-weight:700;text-align:center">' +
+            'المبلغ المطلوب: ' + fmtPrice(order.total) +
+          '</div>' +
+        '</div>';
+    }
+
     const saveBtn=$('#saveOrderStatusBtn'),blockBtn=$('#blockOrderCustomerBtn');
     saveBtn.style.display='inline-flex';blockBtn.style.display=order.customer_phone?'inline-flex':'none';
     saveBtn.onclick=async()=>{
@@ -2844,7 +2872,17 @@ tr:hover td{background:#FAFBFC}
   $('#closeOrderDetailBtn').addEventListener('click',closeOrderDetail);
   $('#closeOrderDetailFooterBtn').addEventListener('click',closeOrderDetail);
   const printBtn = document.getElementById('printInvoiceBtn');
-  if (printBtn) printBtn.addEventListener('click', () => window.print());
+  if (printBtn) printBtn.addEventListener('click', () => {
+    document.body.classList.add('printing-invoice');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-invoice'), 500);
+  });
+  const printLabelBtn = document.getElementById('printLabelBtn');
+  if (printLabelBtn) printLabelBtn.addEventListener('click', () => {
+    document.body.classList.add('printing-label');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-label'), 500);
+  });
   $('#closeBlockModalBtn').addEventListener('click',closeBlockCustomerModal);
   $('#cancelBlockBtn').addEventListener('click',closeBlockCustomerModal);
   $('#confirmBlockBtn').addEventListener('click',confirmBlockCustomer);
