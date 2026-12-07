@@ -314,6 +314,7 @@ tr:hover td{background:#FAFBFC}
 </style>
 </head>
 <body>
+  <div id="printLabel"></div>
   <div id="adminMaintBanner">⚠️ المتجر في وضع الصيانة — الزبائن لا يستطيعون الطلب حالياً</div>
 <div id="loginScreen">
   <div class="login-card">
@@ -554,8 +555,7 @@ tr:hover td{background:#FAFBFC}
     <!-- ===== SETTINGS ===== -->
     <div class="page" id="page-settings">
       <div class="card">
-        <div class="card-header"><div><div class="card-title">إعدادات المتجر</div><div class="card-title-sub">اسم المتجر، العملة، التواصل، الدفع، والمحتوى</div></div></div>
-        <div id="printLabel"></div>
+        <div class="card-header"><div><div class="card-title">إعدادات المتجر</div><div class="card-title-sub">اسم المتجر، العملة، التواصل، الدفع، والمحتوى</div></div></div>                
         <div class="modal-body" style="padding:24px 28px;max-height:none">
 
           <div class="form-section owner-only" id="section-maintenance">
@@ -2246,7 +2246,31 @@ tr:hover td{background:#FAFBFC}
           '</div>' +
         '</div>';
     }
-
+        // --- تجهيز بيانات الملصق ---
+    const labelEl = document.getElementById('printLabel');
+    if (labelEl) {
+      const storeName = escapeHtml(state.settings?.store_name || 'المتجر');
+      labelEl.innerHTML = 
+        '<div style="font-family:Cairo,sans-serif;direction:rtl;border:3px solid #000;padding:20px;max-width:600px;margin:0 auto">' +
+          '<div style="text-align:center;border-bottom:2px dashed #000;padding-bottom:12px;margin-bottom:16px">' +
+            '<div style="font-size:1.6rem;font-weight:700">' + storeName + '</div>' +
+            '<div style="font-size:.85rem;color:#555">ملصق عنوان الشحنة</div>' +
+          '</div>' +
+          '<div style="font-size:1.3rem;font-weight:700;text-align:center;margin-bottom:16px">طلب #' + escapeHtml(order.order_number) + '</div>' +
+          '<div style="font-size:1.1rem;line-height:2">' +
+            '<div><strong>الاسم:</strong> ' + escapeHtml(order.customer_name) + '</div>' +
+            '<div><strong>الهاتف:</strong> <span style="font-family:monospace;direction:ltr;display:inline-block">' + escapeHtml((order.country_code||'') + ' ' + (order.customer_phone||'')) + '</span></div>' +
+            '<div><strong>المحافظة:</strong> ' + escapeHtml(order.city||'—') + '</div>' +
+            '<div><strong>الحي/المدينة:</strong> ' + escapeHtml(order.district||'—') + '</div>' +
+            '<div><strong>العنوان:</strong> ' + escapeHtml(order.customer_address||'—') + '</div>' +
+            (order.customer_notes ? '<div><strong>ملاحظات:</strong> ' + escapeHtml(order.customer_notes) + '</div>' : '') +
+          '</div>' +
+          '<div style="margin-top:20px;padding-top:12px;border-top:2px dashed #000;font-size:1.4rem;font-weight:700;text-align:center">' +
+            'المبلغ المطلوب: ' + fmtPrice(order.total) +
+          '</div>' +
+        '</div>';
+    }
+    // --- نهاية تجهيز الملصق ---
     const saveBtn=$('#saveOrderStatusBtn'),blockBtn=$('#blockOrderCustomerBtn');
     saveBtn.style.display='inline-flex';blockBtn.style.display=order.customer_phone?'inline-flex':'none';
     saveBtn.onclick=async()=>{
@@ -2871,18 +2895,25 @@ tr:hover td{background:#FAFBFC}
   $('#confirmDeleteBtn').addEventListener('click',confirmDelete);
   $('#closeOrderDetailBtn').addEventListener('click',closeOrderDetail);
   $('#closeOrderDetailFooterBtn').addEventListener('click',closeOrderDetail);
-  const printBtn = document.getElementById('printInvoiceBtn');
+    const printBtn = document.getElementById('printInvoiceBtn');
   if (printBtn) printBtn.addEventListener('click', () => {
     document.body.classList.add('printing-invoice');
     window.print();
     setTimeout(() => document.body.classList.remove('printing-invoice'), 500);
   });
+  
   const printLabelBtn = document.getElementById('printLabelBtn');
   if (printLabelBtn) printLabelBtn.addEventListener('click', () => {
     document.body.classList.add('printing-label');
+    const oldTitle = document.title;
+    document.title = ' ';
     window.print();
-    setTimeout(() => document.body.classList.remove('printing-label'), 500);
+    setTimeout(() => {
+      document.body.classList.remove('printing-label');
+      document.title = oldTitle;
+    }, 500);
   });
+  
   $('#closeBlockModalBtn').addEventListener('click',closeBlockCustomerModal);
   $('#cancelBlockBtn').addEventListener('click',closeBlockCustomerModal);
   $('#confirmBlockBtn').addEventListener('click',confirmBlockCustomer);
