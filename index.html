@@ -569,27 +569,28 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 </main>
 
 <footer class="footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand"><h3 id="footerStoreName">المتجر</h3><p>نقدم لك أفضل المنتجات المختارة بعناية، مع خدمة عملاء مميزة وشحن سريع لجميع المناطق.</p></div>
-            <div class="footer-col">
+      <div class="footer-grid">
+      <div class="footer-brand">
+        <h3 id="footerStoreName">أصيل</h3>
+        <p>نقدم لك أفضل المنتجات المختارة بعناية، مع خدمة عملاء مميزة وشحن سريع لجميع المناطق.</p>
+      </div>
+      
+      <div class="footer-col">
+        <h4>المتجر</h4>
+        <ul>
+          <li><a href="#products">جميع المنتجات</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-col">
         <h4>المساعدة</h4>
         <ul id="footerHelpList">
           <li id="footerWhatsappItem" style="display:none"><a href="#" id="footerWhatsapp" target="_blank">تواصل واتساب</a></li>
           <li id="footerEmailItem" style="display:none"><a href="#" id="footerEmail">تواصل بالبريد</a></li>
           <li><a href="?p=returns">سياسة الإرجاع</a></li>
-          <li><a href="?p=privacy">سياسة الخصوصية</a></li>
-          <li><a href="?p=terms">الشروط والأحكام</a></li>
         </ul>
       </div>
-            <div class="footer-col">
-        <h4>المساعدة</h4>
-        <ul id="footerHelpList">
-          <li id="footerWhatsappItem" style="display:none"><a href="#" id="footerWhatsapp" target="_blank">تواصل واتساب</a></li>
-          <li id="footerEmailItem" style="display:none"><a href="#" id="footerEmail">تواصل بالبريد</a></li>
-          <li><a href="?p=returns">سياسة الإرجاع</a></li>
-        </ul>
-      </div>
+      
       <div class="footer-col">
         <h4>قانوني</h4>
         <ul>
@@ -597,11 +598,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
           <li><a href="?p=privacy">سياسة الخصوصية</a></li>
         </ul>
       </div>
-    <div class="footer-bottom">
-      <span id="footerCopyright">© 2026 المتجر.</span>
-      <span>صُنع بـ ♥</span>
     </div>
-  </div>
 </footer>
 
 <div class="drawer-backdrop" id="cartBackdrop"></div>
@@ -981,6 +978,8 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 
   const orderParam = new URLSearchParams(window.location.search).get('order');
   if (orderParam) { showTrackingPage(orderParam); return; }
+  const policyParam = new URLSearchParams(window.location.search).get('p');
+  if (policyParam) { showPolicyPage(policyParam); return; } 
 
   // ============ STATE ============
   const state = {
@@ -2605,9 +2604,9 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
       console.error(e);
       $('#productsGrid').innerHTML = '<div class="empty-state" style="grid-column:1/-1"><p>تعذر تحميل المتجر.</p></div>';
     }
-      // ============ POLICY PAGES ============
-  const policyParam = new URLSearchParams(window.location.search).get('p');
-  if (policyParam) {
+      
+    // ============ POLICY PAGE ============
+  function showPolicyPage(p) {
     const mainStore = document.querySelector('main.container');
     const policyPage = document.getElementById('policyPage');
     if (mainStore && policyPage) {
@@ -2620,8 +2619,8 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
         'returns': '<h1>سياسة الإرجاع</h1><p>رضاكم هو هدفنا الأول. يمكنك إرجاع المنتج وفق الشروط التالية:</p><h2>1. مدة الإرجاع</h2><p>يحق لك إرجاع المنتج خلال 14 يوماً من تاريخ الاستلام.</p><h2>2. حالة المنتج</h2><p>يجب أن يكون المنتج في حالته الأصلية، غير مستخدم، ومغلفاً بتغليفه الأصلي.</p><h2>3. طريقة الإرجاع</h2><p>يرجى التواصل معنا عبر الواتساب أو أرقام التواصل الموضوعة في المتجر لترتيب عملية الإرجاع.</p>'
       };
       
-      document.getElementById('policyContent').innerHTML = policies[policyParam] || '<h1>الصفحة غير موجودة</h1>';
-      document.title = 'أصيل - ' + (policyParam === 'privacy' ? 'سياسة الخصوصية' : policyParam === 'terms' ? 'الشروط والأحكام' : 'سياسة الإرجاع');
+      document.getElementById('policyContent').innerHTML = policies[p] || '<h1>الصفحة غير موجودة</h1>';
+      document.title = 'أصيل - ' + (p === 'privacy' ? 'سياسة الخصوصية' : p === 'terms' ? 'الشروط والأحكام' : 'سياسة الإرجاع');
       
       document.getElementById('policyBackBtn').addEventListener('click', (e) => {
         e.preventDefault();
