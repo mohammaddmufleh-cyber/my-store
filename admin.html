@@ -2899,11 +2899,22 @@ tr:hover td{background:#FAFBFC}
   $('#closeOrderDetailBtn').addEventListener('click',closeOrderDetail);
   $('#closeOrderDetailFooterBtn').addEventListener('click',closeOrderDetail);
 
-     const printBtn = document.getElementById('printInvoiceBtn');
+       const printBtn = document.getElementById('printInvoiceBtn');
   if (printBtn) printBtn.addEventListener('click', () => {
     document.body.classList.add('printing-invoice');
     window.print();
     setTimeout(() => document.body.classList.remove('printing-invoice'), 500);
+  });
+  const printLabelBtn = document.getElementById('printLabelBtn');
+  if (printLabelBtn) printLabelBtn.addEventListener('click', () => {
+    document.body.classList.add('printing-label');
+    const oldTitle = document.title;
+    document.title = ' ';
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove('printing-label');
+      document.title = oldTitle;
+    }, 500);
   });
   
   const printLabelBtn = document.getElementById('printLabelBtn');
