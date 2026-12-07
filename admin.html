@@ -364,8 +364,10 @@ tr:hover td{background:#FAFBFC}
 </style>
 </head>
 <body>
-  <div id="printLabel"></div>
-  <div id="adminMaintBanner">⚠️ المتجر في وضع الصيانة — الزبائن لا يستطيعون الطلب حالياً</div>
+
+<div id="adminMaintBanner">⚠️ المتجر في وضع الصيانة — الزبائن لا يستطيعون الطلب حالياً</div>
+<div id="printLabel"></div>
+
 <div id="loginScreen">
   <div class="login-card">
     <div class="login-logo">م</div>
@@ -391,8 +393,8 @@ tr:hover td{background:#FAFBFC}
       <a class="nav-item" data-page="revenue" id="navRevenue" style="display:none"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>الإيرادات</a>
       <a class="nav-item" data-page="products"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>المنتجات</a>
       <a class="nav-item" data-page="categories" id="navCategories" style="display:none"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>الأقسام</a>
-           <a class="nav-item" data-page="banners" id="navBanners" style="display:none"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>الإعلانات</a>
- <a class="nav-item" data-page="orders"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>الطلبات <span class="nav-count" id="navOrdersCount">0</span></a>
+      <a class="nav-item" data-page="banners" id="navBanners" style="display:none"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>الإعلانات</a>
+      <a class="nav-item" data-page="orders"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>الطلبات <span class="nav-count" id="navOrdersCount">0</span></a>
       <a class="nav-item" data-page="reviews"><svg viewBox="0 0 24 24"><path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 0 0 .95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 0 0-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 0 0-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 0 0-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 0 0 .951-.69l1.519-4.674z"/></svg>التقييمات <span class="nav-count" id="navReviewsCount">0</span></a>
       <a class="nav-item" data-page="blocked"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>المحظورون</a>
       <a class="nav-item" data-page="admins" id="navAdmins" style="display:none"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>المدراء</a>
@@ -428,7 +430,8 @@ tr:hover td{background:#FAFBFC}
         </div>
         <div class="stat-card"><div class="stat-card-header"><div class="stat-icon purple"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div></div><div class="stat-label">إجمالي المشاهدات</div><div class="stat-value" id="statViews">—</div></div>
       </div>
-            <!-- أحدث طلب -->
+
+      <!-- أحدث طلب -->
       <div id="latestOrderBox" class="latest-order-card" style="display:none">
         <div>
           <h4>🔔 أحدث طلب</h4>
@@ -437,7 +440,7 @@ tr:hover td{background:#FAFBFC}
         <button class="btn btn-primary" id="viewLatestOrderBtn">عرض الطلب</button>
       </div>
 
-            <!-- المخطط البياني -->
+      <!-- المخطط البياني -->
       <div class="card">
         <div class="card-header">
           <div><div class="card-title">إحصائيات المبيعات</div><div class="card-title-sub">قيمة الطلبات (المؤكدة والمسلمة)</div></div>
@@ -458,6 +461,7 @@ tr:hover td{background:#FAFBFC}
           <canvas id="salesChart"></canvas>
         </div>
       </div>
+
       <div class="card">
         <div class="card-header"><div><div class="card-title">أعلى المنتجات مشاهدةً</div><div class="card-title-sub">المنتجات الأكثر تفاعلًا</div></div></div>
         <div class="table-wrap">
@@ -477,6 +481,7 @@ tr:hover td{background:#FAFBFC}
         </div>
       </div>
     </div>
+
     <!-- ===== REVENUE (OWNER) ===== -->
     <div class="page" id="page-revenue">
       <div class="card">
@@ -487,7 +492,6 @@ tr:hover td{background:#FAFBFC}
         <div class="table-wrap"><table><thead><tr><th>القسم</th><th>عدد الطلبات</th><th>الإيراد</th><th style="width:120px;text-align:left">الإجراءات</th></tr></thead><tbody id="revenueTableBody"><tr><td colspan="4" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr></tbody></table></div>
       </div>
     </div>
-
 
     <!-- ===== PRODUCTS ===== -->
     <div class="page" id="page-products">
@@ -506,7 +510,7 @@ tr:hover td{background:#FAFBFC}
       </div>
     </div>
 
-    <!-- ===== CATEGORIES (NEW) ===== -->
+    <!-- ===== CATEGORIES ===== -->
     <div class="page" id="page-categories">
       <div class="card">
         <div class="card-header">
@@ -588,7 +592,7 @@ tr:hover td{background:#FAFBFC}
       </div>
     </div>
 
-    <!-- ===== DISTRICTS (NEW) ===== -->
+    <!-- ===== DISTRICTS ===== -->
     <div class="page" id="page-districts">
       <div class="card">
         <div class="card-header">
@@ -605,7 +609,7 @@ tr:hover td{background:#FAFBFC}
     <!-- ===== SETTINGS ===== -->
     <div class="page" id="page-settings">
       <div class="card">
-        <div class="card-header"><div><div class="card-title">إعدادات المتجر</div><div class="card-title-sub">اسم المتجر، العملة، التواصل، الدفع، والمحتوى</div></div></div>                
+        <div class="card-header"><div><div class="card-title">إعدادات المتجر</div><div class="card-title-sub">اسم المتجر، العملة، التواصل، الدفع، والمحتوى</div></div></div>
         <div class="modal-body" style="padding:24px 28px;max-height:none">
 
           <div class="form-section owner-only" id="section-maintenance">
@@ -660,8 +664,8 @@ tr:hover td{background:#FAFBFC}
               <label class="switch"><input type="checkbox" id="setEnableCod"><span class="switch-slider"></span></label>
             </div>
             <div class="form-field full" style="margin-bottom:12px"><label class="form-label">أجور التوصيل (COD)</label><input type="number" class="form-input" id="setCodFee" min="0" step="0.01" placeholder="0"><p class="form-hint">تُضاف إلى إجمالي الطلب عند اختيار COD</p></div>
-                        <div class="form-field full" style="margin-bottom:12px"><label class="form-label">حد الشحن المجاني (اختياري)</label><input type="number" class="form-input" id="setFreeShippingThreshold" min="0" step="0.01" placeholder="0"><p class="form-hint">إذا تجاوز إجمالي السلة هذا الرقم، تُلغى أجور التوصيل. 0 = معطّل</p></div>
-                        <div class="switch-row">
+            <div class="form-field full" style="margin-bottom:12px"><label class="form-label">حد الشحن المجاني (اختياري)</label><input type="number" class="form-input" id="setFreeShippingThreshold" min="0" step="0.01" placeholder="0"><p class="form-hint">إذا تجاوز إجمالي السلة هذا الرقم، تُلغى أجور التوصيل. 0 = معطّل</p></div>
+            <div class="switch-row">
               <div class="switch-info"><div class="switch-title">الاستلام الشخصي</div><div class="switch-desc">الزبون يأتي بنفسه للمتجر (بدون أجور توصيل)</div></div>
               <label class="switch"><input type="checkbox" id="setEnablePickup"><span class="switch-slider"></span></label>
             </div>
@@ -679,6 +683,7 @@ tr:hover td{background:#FAFBFC}
               <label class="switch"><input type="checkbox" id="setEnableMap"><span class="switch-slider"></span></label>
             </div>
           </div>
+
           <div class="form-section" id="section-free-return">
             <div class="form-section-title">الإرجاع المجاني</div>
             <div class="switch-row">
@@ -749,7 +754,6 @@ tr:hover td{background:#FAFBFC}
     <div class="modal-header"><h2 class="modal-title" id="categoryModalTitle">إضافة قسم</h2><button class="modal-close" id="closeCategoryModalBtn"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
     <div class="modal-body">
       <div class="form-field full" style="margin-bottom:12px"><label class="form-label">اسم القسم <span class="req">*</span></label><input type="text" class="form-input" id="catNameInput" placeholder="مثال: ملابس رجالية" maxlength="50"></div>
-
       <div class="form-field full" style="margin-bottom:12px">
         <label class="form-label">صورة القسم (اختياري)</label>
         <div id="catImagePreviewWrap" style="display:none;margin-bottom:10px;position:relative;width:100%;max-width:240px;aspect-ratio:16/10;border-radius:var(--r);overflow:hidden;border:1px solid var(--border);background:var(--bg)">
@@ -761,13 +765,11 @@ tr:hover td{background:#FAFBFC}
           <input type="file" id="catImageFile" accept="image/*" style="display:none">
         </div>
       </div>
-
       <div class="form-field full">
         <label class="form-label">أو رابط صورة (URL)</label>
         <input type="url" class="form-input" id="catImageInput" placeholder="https://..." style="direction:ltr;text-align:right">
         <p class="form-hint">إذا رفعت صورة من الجهاز، سيتم استخدامها بدلاً من الرابط</p>
       </div>
-
       <div class="form-field full" style="margin-top:12px">
         <label class="form-label">رقم واتساب مخصص (اختياري)</label>
         <input type="text" class="form-input" id="catWhatsappInput" placeholder="963912345678" style="direction:ltr;text-align:right;font-family:monospace" maxlength="20">
@@ -777,7 +779,8 @@ tr:hover td{background:#FAFBFC}
     <div class="modal-footer"><button class="btn btn-ghost" id="cancelCategoryBtn">إلغاء</button><button class="btn btn-primary" id="confirmCategoryBtn">حفظ</button></div>
   </div>
 </div>
-<!-- District Modal (Edit name) -->
+
+<!-- District Modal -->
 <div class="modal-overlay" id="districtModal">
   <div class="modal-box narrow">
     <div class="modal-header"><h2 class="modal-title">تعديل اسم الحي</h2><button class="modal-close" id="closeDistrictModalBtn"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
@@ -852,7 +855,13 @@ tr:hover td{background:#FAFBFC}
   <div class="modal-box wide">
     <div class="modal-header"><h2 class="modal-title">تفاصيل الطلب</h2><button class="modal-close" id="closeOrderDetailBtn"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
     <div class="modal-body" id="orderDetailBody"><div style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</div></div>
-    <div class="modal-footer"><button class="btn btn-ghost" id="closeOrderDetailFooterBtn">إغلاق</button><button class="btn" id="printLabelBtn" style="background:#B8894A;color:#fff">🏷️ طباعة ملصق الشحنة</button><button class="btn invoice-print-btn" id="printInvoiceBtn"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> طباعة</button><button class="btn btn-danger" id="blockOrderCustomerBtn" style="display:none">حظر الزبون</button><button class="btn btn-primary" id="saveOrderStatusBtn" style="display:none">حفظ الحالة</button></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="closeOrderDetailFooterBtn">إغلاق</button>
+      <button class="btn" id="printLabelBtn" style="background:#B8894A;color:#fff">🏷️ طباعة ملصق الشحنة</button>
+      <button class="btn invoice-print-btn" id="printInvoiceBtn"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> طباعة</button>
+      <button class="btn btn-danger" id="blockOrderCustomerBtn" style="display:none">حظر الزبون</button>
+      <button class="btn btn-primary" id="saveOrderStatusBtn" style="display:none">حفظ الحالة</button>
+    </div>
   </div>
 </div>
 
@@ -878,7 +887,6 @@ tr:hover td{background:#FAFBFC}
       <div class="form-field full" style="margin-bottom:12px"><label class="form-label">البريد الإلكتروني</label><input type="email" class="form-input" id="newAdminEmail" placeholder="admin@example.com" autocomplete="off"></div>
       <div class="form-field full" style="margin-bottom:12px"><label class="form-label">كلمة المرور</label><input type="password" class="form-input" id="newAdminPassword" placeholder="8 أحرف على الأقل" autocomplete="new-password"></div>
       <div class="form-field full" style="margin-bottom:16px"><label class="form-label">تأكيد كلمة المرور</label><input type="password" class="form-input" id="newAdminPasswordConfirm" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password"></div>
-
       <div class="form-section" style="margin-bottom:0">
         <div class="form-section-title">نوع الصلاحيات</div>
         <div class="switch-row" style="background:#F0F5F1;border-color:#86EFAC">
@@ -888,7 +896,6 @@ tr:hover td{background:#FAFBFC}
           </div>
           <label class="switch"><input type="checkbox" id="newAdminIsGeneral"><span class="switch-slider"></span></label>
         </div>
-
         <div id="newAdminCatsWrap" style="display:none;margin-top:12px">
           <label class="form-label" style="margin-bottom:8px;display:block">اختر الأقسام المصرّح بها:</label>
           <div id="newAdminCatsList" style="display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);max-height:200px;overflow-y:auto"></div>
@@ -934,11 +941,12 @@ tr:hover td{background:#FAFBFC}
 <div id="imageLightbox"><button class="lightbox-close" id="closeLightboxBtn"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button><img id="lightboxImg" src="" alt=""></div>
 <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div></div>
 <div class="toast-container" id="toastContainer"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function() {
   'use strict';
-  const ADMIN_VERSION = 'v12-final';
+  const ADMIN_VERSION = 'v13-final-clean';
   console.log('[ADMIN] Version:', ADMIN_VERSION);
 
   const SUPABASE_URL = 'https://smjrowqoxoxsvikjdpay.supabase.co';
@@ -1015,7 +1023,7 @@ tr:hover td{background:#FAFBFC}
   function openLightbox(url){if(!url)return;$('#lightboxImg').src=url;$('#imageLightbox').classList.add('show');document.body.style.overflow='hidden'}
   function closeLightbox(){$('#imageLightbox').classList.remove('show');$('#lightboxImg').src='';document.body.style.overflow=''}
 
-    function playNotificationSound(){
+  function playNotificationSound(){
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const now = ctx.currentTime;
@@ -1141,187 +1149,6 @@ tr:hover td{background:#FAFBFC}
     const resetAll = document.getElementById('resetAllRevenueBtn');
     if (resetAll) resetAll.style.display = state.isOwner ? '' : 'none';
   }
-    let myChart = null;
-  let chartPeriod = 'week';
-
-  async function loadChartsAndLatest() {
-    try {
-      // 1. أحدث طلب
-      const { data: latestOrders } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(1);
-      const latestBox = document.getElementById('latestOrderBox');
-      if (latestOrders && latestOrders.length > 0) {
-        const o = latestOrders[0];
-        latestBox.style.display = 'flex';
-        document.getElementById('latestOrderInfo').textContent = 'طلب رقم ' + o.order_number + ' | ' + o.customer_name + ' | ' + new Date(o.created_at).toLocaleTimeString('ar-EG');
-        document.getElementById('viewLatestOrderBtn').onclick = () => {
-          switchPage('orders');
-          setTimeout(() => openOrderDetail(o.id), 500);
-        };
-      } else {
-        latestBox.style.display = 'none';
-      }
-
-      // 2. تجهيز الأقسام والمنتجات للمدير المحدود
-      let allowedProductIds = null;
-      if (!state.isOwner && !state.isGeneralAdmin) {
-        const allowedCats = Array.isArray(state.myCategories) ? state.myCategories : [];
-        if (allowedCats.length > 0) {
-          const { data: prods } = await sb.from('products').select('id').in('category', allowedCats);
-          allowedProductIds = new Set((prods || []).map(p => p.id));
-        } else {
-          allowedProductIds = new Set(); // مدير بدون أقسام
-        }
-      }
-
-      // دالة مساعدة لحساب قيمة الطلب (حسب الصلاحية)
-      const getOrderValue = (o) => {
-        if (allowedProductIds === null) {
-          return Number(o.total || 0); // المالك والمدير العام
-        }
-        let sum = 0;
-        (o.items || []).forEach(it => {
-          if (allowedProductIds.has(it.id)) {
-            sum += Number(it.price || 0) * Number(it.qty || 1);
-          }
-        });
-        return sum;
-      };
-
-      // 3. جلب الطلبات (مع items لحساب قيمة القسم)
-      const { data: orders } = await sb.from('orders').select('total, created_at, status, items').in('status', ['confirmed', 'delivered']);
-      const now = new Date();
-      let labels = [];
-      let dailyTotals = [];
-
-      if (chartPeriod === 'day') {
-        const periods = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'];
-        labels = periods;
-        dailyTotals = periods.map((_, i) => {
-          const startHour = i * 4;
-          const endHour = startHour + 4;
-          return (orders || []).filter(o => {
-            const d = new Date(o.created_at);
-            return d.toDateString() === now.toDateString() && d.getHours() >= startHour && d.getHours() < endHour;
-          }).reduce((sum, o) => sum + getOrderValue(o), 0);
-        });
-      } else if (chartPeriod === 'week') {
-        const last7Days = [...Array(7)].map((_, i) => {
-          const d = new Date(); d.setDate(d.getDate() - i); return d.toISOString().split('T')[0];
-        }).reverse();
-        labels = last7Days.map(d => new Date(d).toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric' }));
-        dailyTotals = last7Days.map(dateStr => (orders || []).filter(o => o.created_at.startsWith(dateStr)).reduce((sum, o) => sum + getOrderValue(o), 0));
-      } else if (chartPeriod === 'month') {
-        labels = ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'];
-        dailyTotals = [0, 0, 0, 0];
-        (orders || []).forEach(o => {
-          const d = new Date(o.created_at);
-          const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
-          if (diffDays < 28 && diffDays >= 0) {
-            const weekIdx = Math.floor(diffDays / 7);
-            dailyTotals[3 - weekIdx] += getOrderValue(o);
-          }
-        });
-      } else if (chartPeriod === 'year') {
-        const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-        labels = [...Array(12)].map((_, i) => {
-          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-          return months[d.getMonth()];
-        }).reverse();
-        dailyTotals = [...Array(12)].map((_, i) => {
-          const targetDate = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
-          return (orders || []).filter(o => {
-            const d = new Date(o.created_at);
-            return d.getMonth() === targetDate.getMonth() && d.getFullYear() === targetDate.getFullYear();
-          }).reduce((sum, o) => sum + getOrderValue(o), 0);
-        });
-      } else if (chartPeriod === 'custom') {
-        const dateVal = document.getElementById('customChartDate').value;
-        if (!dateVal) {
-          labels = ['اختر تاريخاً']; dailyTotals = [0];
-        } else {
-          const periods = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'];
-          labels = periods;
-          dailyTotals = periods.map((_, i) => {
-            const startHour = i * 4;
-            const endHour = startHour + 4;
-            return (orders || []).filter(o => {
-              const d = new Date(o.created_at);
-              const dateStr = d.toISOString().split('T')[0];
-              return dateStr === dateVal && d.getHours() >= startHour && d.getHours() < endHour;
-            }).reduce((sum, o) => sum + getOrderValue(o), 0);
-          });
-        }
-      }
-
-      const ctx = document.getElementById('salesChart').getContext('2d');
-      if (myChart) myChart.destroy();
-      myChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: labels,
-          datasets: [{
-            label: 'المبيعات',
-            data: dailyTotals,
-            backgroundColor: '#1A4D3A',
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            y: { beginAtZero: true, ticks: { callback: v => v.toLocaleString('ar-EG') } },
-            x: { reverse: true, grid: { display: false } }
-          }
-        }
-      });
-
-      // ربط أزرار التبديل
-      document.querySelectorAll('.chart-period-btn').forEach(btn => {
-        btn.onclick = (e) => {
-          e.preventDefault();
-          chartPeriod = btn.dataset.period;
-          document.getElementById('customChartDate').style.display = 'none';
-          document.querySelectorAll('.chart-period-btn').forEach(b => {
-            b.classList.remove('active');
-            b.style.background = 'transparent';
-            b.style.color = 'var(--ink)';
-          });
-          btn.classList.add('active');
-          btn.style.background = 'var(--surface)';
-          btn.style.color = 'var(--accent)';
-          loadChartsAndLatest();
-        };
-      });
-
-      // زر التاريخ المخصص
-      const btnCustom = document.getElementById('btnCustomDate');
-      const inputCustom = document.getElementById('customChartDate');
-      
-      btnCustom.onclick = (e) => {
-        e.preventDefault();
-        chartPeriod = 'custom';
-        inputCustom.style.display = 'block';
-        if (!inputCustom.value) {
-          inputCustom.value = new Date().toISOString().split('T')[0];
-        }
-        document.querySelectorAll('.chart-period-btn').forEach(b => {
-          b.classList.remove('active');
-          b.style.background = 'transparent';
-          b.style.color = 'var(--ink)';
-        });
-        btnCustom.classList.add('active');
-        btnCustom.style.background = 'var(--surface)';
-        btnCustom.style.color = 'var(--accent)';
-        loadChartsAndLatest();
-      };
-
-      inputCustom.onchange = () => {
-        if (chartPeriod === 'custom') loadChartsAndLatest();
-      };
-
-    } catch (e) { console.error('Chart error:', e); }
-  }
 
   async function checkSession(){
     try{
@@ -1335,7 +1162,6 @@ tr:hover td{background:#FAFBFC}
         const {data:adminRow}=await sb.from('admin_users').select('role,assigned_categories').eq('user_id',session.user.id).maybeSingle();
         state.myCategories = adminRow?.assigned_categories ?? null;
         state.isGeneralAdmin = !state.isOwner && state.myCategories === null;
-        console.log('[ADMIN] isOwner:',state.isOwner,'| isGeneralAdmin:',state.isGeneralAdmin,'| myCategories:',state.myCategories);
       }catch(e){ state.isGeneralAdmin=false; state.myCategories=null; }
       showDashboard();
       await refreshNavCounts();
@@ -1344,7 +1170,7 @@ tr:hover td{background:#FAFBFC}
     }catch(e){console.error(e);showLoginScreen()}
   }
   function showLoginScreen(){$('#loginScreen').style.display='flex';$('#dashboard').classList.remove('show')}
-    function showDashboard(){
+  function showDashboard(){
     $('#loginScreen').style.display='none';
     $('#dashboard').classList.add('show');
     $('#userEmail').textContent=state.user?.email||'—';
@@ -1389,7 +1215,6 @@ tr:hover td{background:#FAFBFC}
         const {data:adminRow}=await sb.from('admin_users').select('role,assigned_categories').eq('user_id',data.user.id).maybeSingle();
         state.myCategories = adminRow?.assigned_categories ?? null;
         state.isGeneralAdmin = !state.isOwner && state.myCategories === null;
-        console.log('[ADMIN] isOwner:',state.isOwner,'| isGeneralAdmin:',state.isGeneralAdmin,'| myCategories:',state.myCategories);
       }catch(e){ state.isGeneralAdmin=false; state.myCategories=null; }
       showDashboard();
       await refreshNavCounts();
@@ -2253,6 +2078,7 @@ tr:hover td{background:#FAFBFC}
     $('#ordersPaginationInfo').textContent=`${cur*state.orders.pageSize+1}–${Math.min((cur+1)*state.orders.pageSize,state.orders.total)} من ${state.orders.total}`;
     renderPaginationButtons('ordersPaginationBtns',cur,tp,p=>{state.orders.page=p;loadOrders()});
   }
+  
   async function openOrderDetail(orderId){
     const order=state.orders.data.find(o=>o.id===orderId);if(!order)return;
     state.orders.detail=order;
@@ -2273,30 +2099,8 @@ tr:hover td{background:#FAFBFC}
     const deliveryFeeHtml=pm==='cod'&&Number(order.delivery_fee)>0?`<div class="order-delivery-row"><span>🚚 أجور التوصيل</span><span>${fmtPrice(order.delivery_fee)}</span></div>`:'';
     const pmBadgeHtml=`<div style="margin-bottom:12px"><span class="payment-badge ${getPaymentBadgeClass(pm)}" style="font-size:.95rem;padding:8px 14px">${getPaymentLabel(pm)}</span></div>`;
     body.innerHTML=`<div class="order-detail-grid"><div class="order-detail-header"><div><div class="order-detail-number">${escapeHtml(order.order_number)}</div><div class="order-detail-date">${fmtDate(order.created_at)}</div></div><span class="badge-pill ${getStatusBadgeClass(order.status)}">${getStatusLabel(order.status)}</span></div><div class="order-detail-info-grid"><div class="order-info-box"><h4>الاسم الكامل</h4><p>${escapeHtml(order.customer_name)}</p></div>${phoneHtml}${cityDistrict}<div class="order-info-box" style="grid-column:1/-1"><h4>العنوان التفصيلي</h4><p>${escapeHtml(order.customer_address||'—')}</p></div>${order.customer_notes?`<div class="order-info-box" style="grid-column:1/-1"><h4>ملاحظات</h4><p>${escapeHtml(order.customer_notes)}</p></div>`:''}${tokenHtml}${mapHtml}</div><div>${pmBadgeHtml}<div class="form-section-title">المنتجات (${items.length})</div><div class="order-items-list">${itemsHtml||'<p style="padding:12px;color:var(--muted)">لا توجد منتجات</p>'}</div></div><div class="order-detail-total"><span>الإجمالي</span><span>${fmtPrice(order.total)}</span></div>${deliveryFeeHtml}<div><div class="form-section-title">تغيير الحالة</div><div class="order-status-select"><select id="orderStatusSelect"><option value="pending" ${order.status==='pending'?'selected':''}>قيد المراجعة</option><option value="confirmed" ${order.status==='confirmed'?'selected':''}>تم التأكيد</option><option value="shipped" ${order.status==='shipped'?'selected':''}>تم الشحن</option><option value="delivered" ${order.status==='delivered'?'selected':''}>تم التسليم</option><option value="cancelled" ${order.status==='cancelled'?'selected':''}>ملغى</option></select></div></div></div>`;
-    
-    if (labelEl) {
-      const storeName = escapeHtml(state.settings?.store_name || 'أصيل');
-      labelEl.innerHTML = 
-        '<div style="font-family:Cairo,sans-serif;direction:rtl;border:3px solid #000;padding:20px;max-width:600px;margin:0 auto">' +
-          '<div style="text-align:center;border-bottom:2px dashed #000;padding-bottom:12px;margin-bottom:16px">' +
-            '<div style="font-size:1.6rem;font-weight:700">' + storeName + '</div>' +
-            '<div style="font-size:.85rem;color:#555">ملصق عنوان الشحنة</div>' +
-          '</div>' +
-          '<div style="font-size:1.3rem;font-weight:700;text-align:center;margin-bottom:16px">طلب #' + escapeHtml(order.order_number) + '</div>' +
-          '<div style="font-size:1.1rem;line-height:2">' +
-            '<div><strong>الاسم:</strong> ' + escapeHtml(order.customer_name) + '</div>' +
-            '<div><strong>الهاتف:</strong> <span style="font-family:monospace;direction:ltr;display:inline-block">' + escapeHtml((order.country_code||'') + ' ' + (order.customer_phone||'')) + '</span></div>' +
-            '<div><strong>المحافظة:</strong> ' + escapeHtml(order.city||'—') + '</div>' +
-            '<div><strong>الحي/المدينة:</strong> ' + escapeHtml(order.district||'—') + '</div>' +
-            '<div><strong>العنوان:</strong> ' + escapeHtml(order.customer_address||'—') + '</div>' +
-            (order.customer_notes ? '<div><strong>ملاحظات:</strong> ' + escapeHtml(order.customer_notes) + '</div>' : '') +
-          '</div>' +
-          '<div style="margin-top:20px;padding-top:12px;border-top:2px dashed #000;font-size:1.4rem;font-weight:700;text-align:center">' +
-            'المبلغ المطلوب: ' + fmtPrice(order.total) +
-          '</div>' +
-        '</div>';
-    }
-        // --- تجهيز بيانات الملصق ---
+
+    // --- تجهيز بيانات الملصق ---
     const labelEl = document.getElementById('printLabel');
     if (labelEl) {
       const storeName = escapeHtml(state.settings?.store_name || 'المتجر');
@@ -2321,6 +2125,7 @@ tr:hover td{background:#FAFBFC}
         '</div>';
     }
     // --- نهاية تجهيز الملصق ---
+
     const saveBtn=$('#saveOrderStatusBtn'),blockBtn=$('#blockOrderCustomerBtn');
     saveBtn.style.display='inline-flex';blockBtn.style.display=order.customer_phone?'inline-flex':'none';
     saveBtn.onclick=async()=>{
@@ -2551,7 +2356,7 @@ tr:hover td{background:#FAFBFC}
     } catch(e) { console.error(e); toast('تعذر الحفظ: ' + (e.message || ''), 'error'); }
     finally { hideLoading(); }
   }
-    // ============ WHATSAPP ============
+
   async function loadWhatsapp(){
     const tbody=$('#waTableBody');tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
     try{
@@ -2659,7 +2464,6 @@ tr:hover td{background:#FAFBFC}
     }catch(e){console.error(e);toast('تعذر: '+(e.message||''),'error')}finally{hideLoading()}
   }
 
-  // ============ SETTINGS ============
   async function loadSettings(){
     try{
       const {data,error}=await sb.from('store_settings').select('*').eq('id',1).maybeSingle();
@@ -2739,7 +2543,6 @@ tr:hover td{background:#FAFBFC}
     finally{hideLoading()}
   }
 
-  // ============ REVENUE ============
   async function loadRevenuePage(){
     const tbody = $('#revenueTableBody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr>';
@@ -2841,7 +2644,6 @@ tr:hover td{background:#FAFBFC}
     }
   }
 
-  // ============ DELETE CONFIRM ============
   function openDeleteConfirm(id,type){
     state.deleteTarget=id;state.deleteType=type;
     let title='—',text='هل أنت متأكد؟',subtext='لا يمكن التراجع.';
@@ -2875,6 +2677,182 @@ tr:hover td{background:#FAFBFC}
     }catch(e){console.error(e);toast('تعذر: '+(e.message||''),'error')}finally{hideLoading()}
   }
 
+  let myChart = null;
+  let chartPeriod = 'week';
+
+  async function loadChartsAndLatest() {
+    try {
+      const { data: latestOrders } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(1);
+      const latestBox = document.getElementById('latestOrderBox');
+      if (latestOrders && latestOrders.length > 0) {
+        const o = latestOrders[0];
+        latestBox.style.display = 'flex';
+        document.getElementById('latestOrderInfo').textContent = 'طلب رقم ' + o.order_number + ' | ' + o.customer_name + ' | ' + new Date(o.created_at).toLocaleTimeString('ar-EG');
+        document.getElementById('viewLatestOrderBtn').onclick = () => {
+          switchPage('orders');
+          setTimeout(() => openOrderDetail(o.id), 500);
+        };
+      } else {
+        latestBox.style.display = 'none';
+      }
+
+      let allowedProductIds = null;
+      if (!state.isOwner && !state.isGeneralAdmin) {
+        const allowedCats = Array.isArray(state.myCategories) ? state.myCategories : [];
+        if (allowedCats.length > 0) {
+          const { data: prods } = await sb.from('products').select('id').in('category', allowedCats);
+          allowedProductIds = new Set((prods || []).map(p => p.id));
+        } else {
+          allowedProductIds = new Set();
+        }
+      }
+
+      const getOrderValue = (o) => {
+        if (allowedProductIds === null) {
+          return Number(o.total || 0);
+        }
+        let sum = 0;
+        (o.items || []).forEach(it => {
+          if (allowedProductIds.has(it.id)) {
+            sum += Number(it.price || 0) * Number(it.qty || 1);
+          }
+        });
+        return sum;
+      };
+
+      const { data: orders } = await sb.from('orders').select('total, created_at, status, items').in('status', ['confirmed', 'delivered']);
+      const now = new Date();
+      let labels = [];
+      let dailyTotals = [];
+
+      if (chartPeriod === 'day') {
+        const periods = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'];
+        labels = periods;
+        dailyTotals = periods.map((_, i) => {
+          const startHour = i * 4;
+          const endHour = startHour + 4;
+          return (orders || []).filter(o => {
+            const d = new Date(o.created_at);
+            return d.toDateString() === now.toDateString() && d.getHours() >= startHour && d.getHours() < endHour;
+          }).reduce((sum, o) => sum + getOrderValue(o), 0);
+        });
+      } else if (chartPeriod === 'week') {
+        const last7Days = [...Array(7)].map((_, i) => {
+          const d = new Date(); d.setDate(d.getDate() - i); return d.toISOString().split('T')[0];
+        }).reverse();
+        labels = last7Days.map(d => new Date(d).toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric' }));
+        dailyTotals = last7Days.map(dateStr => (orders || []).filter(o => o.created_at.startsWith(dateStr)).reduce((sum, o) => sum + getOrderValue(o), 0));
+      } else if (chartPeriod === 'month') {
+        labels = ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'];
+        dailyTotals = [0, 0, 0, 0];
+        (orders || []).forEach(o => {
+          const d = new Date(o.created_at);
+          const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+          if (diffDays < 28 && diffDays >= 0) {
+            const weekIdx = Math.floor(diffDays / 7);
+            dailyTotals[3 - weekIdx] += getOrderValue(o);
+          }
+        });
+      } else if (chartPeriod === 'year') {
+        const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+        labels = [...Array(12)].map((_, i) => {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          return months[d.getMonth()];
+        }).reverse();
+        dailyTotals = [...Array(12)].map((_, i) => {
+          const targetDate = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
+          return (orders || []).filter(o => {
+            const d = new Date(o.created_at);
+            return d.getMonth() === targetDate.getMonth() && d.getFullYear() === targetDate.getFullYear();
+          }).reduce((sum, o) => sum + getOrderValue(o), 0);
+        });
+      } else if (chartPeriod === 'custom') {
+        const dateVal = document.getElementById('customChartDate').value;
+        if (!dateVal) {
+          labels = ['اختر تاريخاً']; dailyTotals = [0];
+        } else {
+          const periods = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'];
+          labels = periods;
+          dailyTotals = periods.map((_, i) => {
+            const startHour = i * 4;
+            const endHour = startHour + 4;
+            return (orders || []).filter(o => {
+              const d = new Date(o.created_at);
+              const dateStr = d.toISOString().split('T')[0];
+              return dateStr === dateVal && d.getHours() >= startHour && d.getHours() < endHour;
+            }).reduce((sum, o) => sum + getOrderValue(o), 0);
+          });
+        }
+      }
+
+      const ctx = document.getElementById('salesChart').getContext('2d');
+      if (myChart) myChart.destroy();
+      myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'المبيعات',
+            data: dailyTotals,
+            backgroundColor: '#1A4D3A',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { callback: v => v.toLocaleString('ar-EG') } },
+            x: { reverse: true, grid: { display: false } }
+          }
+        }
+      });
+
+      document.querySelectorAll('.chart-period-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.preventDefault();
+          chartPeriod = btn.dataset.period;
+          document.getElementById('customChartDate').style.display = 'none';
+          document.querySelectorAll('.chart-period-btn').forEach(b => {
+            b.classList.remove('active');
+            b.style.background = 'transparent';
+            b.style.color = 'var(--ink)';
+          });
+          btn.classList.add('active');
+          btn.style.background = 'var(--surface)';
+          btn.style.color = 'var(--accent)';
+          loadChartsAndLatest();
+        };
+      });
+
+      const btnCustom = document.getElementById('btnCustomDate');
+      const inputCustom = document.getElementById('customChartDate');
+      
+      btnCustom.onclick = (e) => {
+        e.preventDefault();
+        chartPeriod = 'custom';
+        inputCustom.style.display = 'block';
+        if (!inputCustom.value) {
+          inputCustom.value = new Date().toISOString().split('T')[0];
+        }
+        document.querySelectorAll('.chart-period-btn').forEach(b => {
+          b.classList.remove('active');
+          b.style.background = 'transparent';
+          b.style.color = 'var(--ink)';
+        });
+        btnCustom.classList.add('active');
+        btnCustom.style.background = 'var(--surface)';
+        btnCustom.style.color = 'var(--accent)';
+        loadChartsAndLatest();
+      };
+
+      inputCustom.onchange = () => {
+        if (chartPeriod === 'custom') loadChartsAndLatest();
+      };
+
+    } catch (e) { console.error('Chart error:', e); }
+  }
+
   // ============ WIRE UP ============
   $('#loginForm').addEventListener('submit',handleLogin);
   $('#logoutBtn').addEventListener('click',handleLogout);
@@ -2893,6 +2871,7 @@ tr:hover td{background:#FAFBFC}
   if (eoBtn) eoBtn.addEventListener('click', exportOrdersCSV);
   const epBtn = document.getElementById('exportProductsBtn');
   if (epBtn) epBtn.addEventListener('click', exportProductsCSV);
+
   $('#addProductBtn').addEventListener('click',()=>openProductModal());
   $('#closeProductModalBtn').addEventListener('click',closeProductModal);
   $('#cancelProductBtn').addEventListener('click',closeProductModal);
@@ -2945,7 +2924,8 @@ tr:hover td{background:#FAFBFC}
   $('#confirmDeleteBtn').addEventListener('click',confirmDelete);
   $('#closeOrderDetailBtn').addEventListener('click',closeOrderDetail);
   $('#closeOrderDetailFooterBtn').addEventListener('click',closeOrderDetail);
-    const printBtn = document.getElementById('printInvoiceBtn');
+  
+  const printBtn = document.getElementById('printInvoiceBtn');
   if (printBtn) printBtn.addEventListener('click', () => {
     document.body.classList.add('printing-invoice');
     window.print();
@@ -2963,7 +2943,7 @@ tr:hover td{background:#FAFBFC}
       document.title = oldTitle;
     }, 500);
   });
-  
+
   $('#closeBlockModalBtn').addEventListener('click',closeBlockCustomerModal);
   $('#cancelBlockBtn').addEventListener('click',closeBlockCustomerModal);
   $('#confirmBlockBtn').addEventListener('click',confirmBlockCustomer);
@@ -3040,5 +3020,3 @@ tr:hover td{background:#FAFBFC}
 </script>
 </body>
 </html>
-
-
