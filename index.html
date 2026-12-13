@@ -57,6 +57,7 @@ input,select,textarea{font-family:inherit;font-size:1rem;color:inherit}
 }
 body.maintenance-on #maintenanceBanner{display:block}
 body.maintenance-on #checkoutBtn,
+body.maintenance-on #buyNowFromModal,
 body.maintenance-on #addToCartFromModal{
   opacity:.45;pointer-events:none;cursor:not-allowed;
 }
@@ -67,39 +68,34 @@ body.maintenance-on #addToCartFromModal{
 .hero-image{aspect-ratio:4/5;border-radius:var(--r-lg);overflow:hidden;background:var(--surface);box-shadow:var(--sh-md)}
 .hero-image img{width:100%;height:100%;object-fit:cover}
 
-/* ===== Banners Carousel ===== */
-.banners-section{margin:0 0 48px;position:relative}
-.banners-viewport{position:relative;border-radius:var(--r-lg);overflow:hidden;background:var(--surface);box-shadow:var(--sh-md);height:clamp(180px,25vw,320px)}
+/* ===== Banners ===== */
+.banners-section{margin:0 0 40px;position:relative}
+.banners-viewport{position:relative;border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-sm);border:1px solid var(--border);height:clamp(130px,14vw,180px)}
 .banners-track{position:relative;height:100%}
-.banner-slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none;text-decoration:none;color:inherit;overflow:hidden}
+.banner-slide{position:absolute;inset:0;opacity:0;transition:opacity .55s ease;pointer-events:none;text-decoration:none;color:inherit;overflow:hidden}
 .banner-slide.active{opacity:1;pointer-events:auto;z-index:2}
-.banner-slide img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;background:#F4F5F7}
-.banner-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65) 0%,rgba(0,0,0,0) 60%);display:flex;align-items:flex-end;padding:24px;pointer-events:none}
-.banner-text{color:#fff;font-size:clamp(1rem,2vw,1.5rem);font-weight:700;line-height:1.3;max-width:80%;text-shadow:0 2px 8px rgba(0,0,0,.5)}
-.banner-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--ink);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-md);z-index:3;transition:all .15s}
-.banner-nav:hover{background:#fff;transform:translateY(-50%) scale(1.08)}
-.banner-nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.5}
-.banner-prev{right:14px}
-.banner-next{left:14px}
-.banners-dots{display:flex;justify-content:center;gap:6px;padding:14px 0 0}
-.banner-dot{width:8px;height:8px;border-radius:50%;background:#CBD5E1;border:none;cursor:pointer;padding:0;transition:all .2s}
-.banner-dot.active{background:var(--accent);width:24px;border-radius:4px}
+.banner-slide img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;pointer-events:none;background:#F4F5F7;transition:transform 6s ease}
+.banner-slide.active img{transform:scale(1.04)}
+.banner-overlay{position:absolute;inset:0;background:linear-gradient(to left,rgba(15,15,15,.75) 0%,rgba(15,15,15,.28) 38%,rgba(15,15,15,0) 68%);display:flex;align-items:center;justify-content:flex-start;padding:0 28px;pointer-events:none}
+.banner-text{color:#fff;font-size:clamp(.95rem,1.5vw,1.15rem);font-weight:700;line-height:1.45;max-width:50%;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.banner-nav{display:none}
+.banners-dots{display:flex;justify-content:center;gap:6px;padding:10px 0 0}
+.banner-dot{width:7px;height:7px;border-radius:50%;background:#CBD5E1;border:none;cursor:pointer;padding:0;transition:all .2s}
+.banner-dot.active{background:var(--accent);width:20px;border-radius:4px}
 
 @media(max-width:768px){
-  .banners-section{margin:0 0 32px}
-  .banners-viewport{aspect-ratio:16/9}
-  .banner-overlay{padding:16px}
-  .banner-text{font-size:.95rem;max-width:90%}
-  .banner-nav{width:36px;height:36px}
-  .banner-nav svg{width:16px;height:16px}
-  .banner-prev{right:8px}
-  .banner-next{left:8px}
-  .banners-dots{padding-top:10px}
+  .banners-section{margin:0 0 28px}
+  .banners-viewport{height:auto;aspect-ratio:2/1}
+  .banner-overlay{padding:0 16px}
+  .banner-text{font-size:.9rem;max-width:72%}
+  .banners-dots{padding-top:8px}
 }
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 28px;border-radius:var(--r);font-weight:600;font-size:1rem;transition:all .15s;border:1px solid transparent;text-decoration:none}
 .btn-primary{background:var(--accent);color:#fff}
 .btn-primary:hover{background:var(--accent-h);transform:translateY(-1px)}
+.btn-buy-now{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn-buy-now:hover{background:#A2763D;border-color:#A2763D;transform:translateY(-1px)}
 .btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--border)}
 .btn-ghost{background:var(--bg);color:var(--ink);border-color:var(--border)}
 .btn-lg{padding:16px 32px;font-size:1.05rem}
@@ -511,15 +507,6 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     </div>
   </section>
 
-  <section class="banners-section" id="bannersSection" style="display:none">
-    <div class="banners-viewport">
-      <div class="banners-track" id="bannersTrack"></div>
-      <button class="banner-nav banner-prev" id="bannersPrev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
-      <button class="banner-nav banner-next" id="bannersNext" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-    </div>
-    <div class="banners-dots" id="bannersDots"></div>
-  </section>
-
   <section class="trust-bar">
     <div class="trust-item"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><h4>شحن سريع</h4><p>لجميع المناطق</p></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><h4>دفع آمن</h4><p>بيانات محمية</p></div>
@@ -530,6 +517,13 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
   <section class="section">
     <div class="section-header"><div><h2 class="section-title">تسوق حسب الفئة</h2></div></div>
     <div class="categories-grid" id="categoriesGrid"></div>
+  </section>
+
+  <section class="banners-section" id="bannersSection" style="display:none">
+    <div class="banners-viewport">
+      <div class="banners-track" id="bannersTrack"></div>
+    </div>
+    <div class="banners-dots" id="bannersDots"></div>
   </section>
 
   <section class="section" id="products">
@@ -684,8 +678,23 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
               <input type="radio" name="payment" value="pickup" id="payPickup">
               <span class="co-radio-title">🏪 استلام شخصي</span>
             </label>
+            <label id="chamOption" class="co-radio">
+              <input type="radio" name="payment" value="cham_cash" id="payCham">
+              <span class="co-radio-title">💳 شام كاش (تحويل مسبق)</span>
+            </label>
           </div>
           <div id="pickupInfo" style="display:none"></div>
+          <div id="chamInfo" style="display:none;margin-top:10px;padding:12px 14px;background:#F0F5F1;border:1px solid #86EFAC;border-radius:8px;font-size:.85rem">
+            <div style="font-weight:700;color:#065F46;margin-bottom:6px">💳 الدفع عبر شام كاش</div>
+            <div>حوّل المبلغ إلى المحفظة: <strong id="chamNumber" style="direction:ltr;display:inline-block">—</strong></div>
+            <div>الاسم: <strong id="chamName">—</strong></div>
+            <div id="chamNote" style="margin-top:4px"></div>
+            <div style="margin-top:10px;font-weight:600">رقم عملية التحويل *</div>
+            <input type="text" id="coChamRef" class="co-field" style="margin-top:4px" placeholder="رقم عملية التحويل كما ظهر في الإشعار" maxlength="60" dir="ltr">
+            <div style="margin-top:10px;font-weight:600">صورة إشعار التحويل *</div>
+            <input type="file" id="coChamReceipt" accept="image/png,image/jpeg,image/webp" style="margin-top:4px;font-size:.8rem">
+            <div id="coChamReceiptName" style="font-size:.75rem;color:var(--muted);margin-top:4px"></div>
+          </div>
         </div>
 
         <div id="mapSection">
@@ -1397,7 +1406,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     const r = getRating(p.id);
     const ratingH = r ? '<div class="product-rating"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:var(--gold)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> ' + r.avg + ' (' + r.count + ' تقييم)</div>' : '';
     let actionH = '';
-    if (p.in_stock !== false) actionH = '<button class="btn btn-primary btn-block btn-lg" id="addToCartFromModal">أضف إلى السلة</button>';
+    if (p.in_stock !== false) actionH = '<button class="btn btn-buy-now btn-block btn-lg" id="buyNowFromModal">⚡ اشترِ الآن</button><button class="btn btn-primary btn-block btn-lg" id="addToCartFromModal" style="margin-top:8px">أضف إلى السلة</button>';
     else actionH = '<button class="btn btn-secondary btn-block btn-lg" disabled>غير متوفر حالياً</button>';
     const descH = p.description ? '<p class="product-description">' + escapeHtml(p.description) + '</p>' : '';
     const wishActive = isInWishlist(p.id) ? 'active' : '';
@@ -1410,6 +1419,13 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 
     const addBtn = $('#addToCartFromModal');
     if (addBtn) addBtn.addEventListener('click', () => { addToCart(state.selectedProduct, state.selectedOptions); closeProductModal(); openCart(); });
+    const buyNowBtn = $('#buyNowFromModal');
+    if (buyNowBtn) buyNowBtn.addEventListener('click', () => {
+      if (state.settings && state.settings.maintenance_mode === true) { toast('المتجر في وضع الصيانة — لا يمكن إتمام الطلبات حالياً','error'); return; }
+      addToCart(state.selectedProduct, state.selectedOptions);
+      closeProductModal();
+      openCheckout();
+    });
     $('#detailWishBtn').addEventListener('click', () => {
       toggleWishlist(p.id);
       const active = isInWishlist(p.id);
@@ -2018,16 +2034,24 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 
     const codEnabled = s.enable_cod !== false;
     const pickupEnabled = s.enable_pickup !== false;
-    const codOpt = $('#codOption'), pickupOpt = $('#pickupOption');
+    const chamEnabled = s.enable_cham_cash === true;
+    const codOpt = $('#codOption'), pickupOpt = $('#pickupOption'), chamOpt = $('#chamOption');
     if (codOpt) codOpt.style.display = codEnabled ? '' : 'none';
     if (pickupOpt) pickupOpt.style.display = pickupEnabled ? '' : 'none';
+    if (chamOpt) chamOpt.style.display = chamEnabled ? '' : 'none';
 
-    const payCod = $('#payCod'), payPickup = $('#payPickup');
+    const payCod = $('#payCod'), payPickup = $('#payPickup'), payCham = $('#payCham');
     if (payCod) payCod.checked = false;
     if (payPickup) payPickup.checked = false;
-    if (codEnabled && !pickupEnabled && payCod) payCod.checked = true;
-    else if (!codEnabled && pickupEnabled && payPickup) payPickup.checked = true;
-    else if (codEnabled && pickupEnabled && payCod) payCod.checked = true;
+    if (payCham) payCham.checked = false;
+    if (codEnabled && payCod) payCod.checked = true;
+    else if (chamEnabled && payCham) payCham.checked = true;
+    else if (pickupEnabled && payPickup) payPickup.checked = true;
+
+    if ($('#chamNumber')) $('#chamNumber').textContent = s.cham_cash_number || '—';
+    if ($('#chamName')) $('#chamName').textContent = s.cham_cash_name || '—';
+    const chamNoteEl = $('#chamNote');
+    if (chamNoteEl) { chamNoteEl.textContent = s.cham_cash_note || ''; chamNoteEl.style.display = s.cham_cash_note ? 'block' : 'none'; }
 
     const codFee = Number(s.cod_delivery_fee || 0);
     const codFeeLabel = $('#codFeeLabel');
@@ -2052,11 +2076,15 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     const s = state.settings || {};
     const isCod = $('#payCod') && $('#payCod').checked;
     const isPickup = $('#payPickup') && $('#payPickup').checked;
+    const isCham = $('#payCham') && $('#payCham').checked;
     const codFee = Number(s.cod_delivery_fee || 0);
+
+    const chamInfoEl = $('#chamInfo');
+    if (chamInfoEl) chamInfoEl.style.display = isCham ? 'block' : 'none';
 
     const feeRow = $('#deliveryFeeRow');
     if (feeRow) {
-      if (isCod && codFee > 0) {
+      if ((isCod || isCham) && codFee > 0) {
         feeRow.style.display = 'flex';
         $('#coDeliveryFee').textContent = formatPrice(codFee);
       } else {
@@ -2083,7 +2111,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 
     const threshold = Number(s.free_shipping_threshold || 0);
     const freeShip = threshold > 0 && subtotal >= threshold;
-    const actualFee = freeShip ? 0 : (isCod ? codFee : 0);
+    const actualFee = freeShip ? 0 : ((isCod || isCham) ? codFee : 0);
 
     const total = subtotal + actualFee;
     const tt = $('#coTotal'); if (tt) tt.textContent = formatPrice(total);
@@ -2305,10 +2333,20 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 
     const isCod = $('#payCod') && $('#payCod').checked;
     const isPickup = $('#payPickup') && $('#payPickup').checked;
-    if (!isCod && !isPickup) { toast('اختر طريقة الدفع','error'); return; }
-    const paymentMethod = isCod ? 'cod' : 'pickup';
+    const isCham = $('#payCham') && $('#payCham').checked;
+    if (!isCod && !isPickup && !isCham) { toast('اختر طريقة الدفع','error'); return; }
+    const paymentMethod = isCod ? 'cod' : (isCham ? 'cham_cash' : 'pickup');
 
-    const codFeeRaw = isCod ? Number(s.cod_delivery_fee || 0) : 0;
+    let chamReference = null, chamReceiptUrl = null, chamFile = null;
+    if (isCham) {
+      chamReference = ($('#coChamRef') ? $('#coChamRef').value : '').trim();
+      if (!chamReference) { toast('أدخل رقم عملية التحويل','error'); return; }
+      chamFile = $('#coChamReceipt') && $('#coChamReceipt').files ? $('#coChamReceipt').files[0] : null;
+      if (!chamFile) { toast('أرفق صورة إشعار التحويل','error'); return; }
+      if (chamFile.size > 5 * 1024 * 1024) { toast('حجم الصورة أكبر من 5 ميغابايت','error'); return; }
+    }
+
+    const codFeeRaw = (isCod || isCham) ? Number(s.cod_delivery_fee || 0) : 0;
     const subtotal = state.cart.reduce((sum,i)=>sum+i.price*i.qty, 0);
     const threshold = Number(s.free_shipping_threshold || 0);
     const freeShip = threshold > 0 && subtotal >= threshold;
@@ -2326,6 +2364,23 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
       const { data: allowed } = await sb.rpc('check_rate_limit', { p_token: clientToken, p_action: 'order', p_max_count: 3, p_window_minutes: 60 });
       if (allowed === false) { toast('لقد وصلت للحد الأقصى من الطلبات. حاول مجددًا بعد ساعة.','error'); return; }
     } catch(e) { console.warn('Rate check failed:', e); }
+
+    if (isCham) {
+      try {
+        const ext = (chamFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+        const path = clientToken + '/' + Date.now() + '.' + ext;
+        const up = await sb.storage.from('receipts').upload(path, chamFile, { contentType: chamFile.type || 'image/jpeg', upsert: false });
+        if (up.error) throw up.error;
+        const pub = sb.storage.from('receipts').getPublicUrl(path);
+        chamReceiptUrl = pub && pub.data ? pub.data.publicUrl : null;
+      } catch (err) {
+        console.error('receipt upload failed', err);
+        toast('تعذر رفع صورة الإشعار، حاول مرة أخرى','error');
+        const retryBtn = $('#coSubmitBtn');
+        if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = 'تأكيد الطلب عبر واتساب'; }
+        return;
+      }
+    }
 
     const orderNumber = 'ORD-' + Date.now().toString(36).toUpperCase();
     const submitBtn = $('#coSubmitBtn');
@@ -2347,6 +2402,8 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
         currency: s.currency || 'SYP',
         status: 'pending',
         payment_method: paymentMethod,
+        payment_reference: chamReference,
+        payment_receipt_url: chamReceiptUrl,
         client_token: clientToken,
         latitude: lat,
         longitude: lng
@@ -2370,9 +2427,10 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
       if (addressDetails) msg += '*تفاصيل العنوان:* ' + addressDetails + '\n';
       if (lat && lng) msg += '*الموقع:* https://www.google.com/maps?q=' + lat + ',' + lng + '\n';
       if (notes) msg += '*ملاحظات:* ' + notes + '\n';
-      msg += '\n*طريقة الدفع:* ' + (isCod ? 'كاش عند التوصيل' : 'استلام شخصي') + '\n';
-      if (isCod && codFee > 0) msg += '*أجور التوصيل:* ' + formatPrice(codFee) + '\n';
-      else if (isCod && freeShip) msg += '*أجور التوصيل:* مجاني 🎉\n';
+      msg += '\n*طريقة الدفع:* ' + (isCod ? 'كاش عند التوصيل' : (isCham ? 'شام كاش' : 'استلام شخصي')) + '\n';
+      if (isCham) { msg += '*رقم عملية التحويل:* ' + chamReference + '\n'; if (chamReceiptUrl) msg += '*إشعار التحويل:* ' + chamReceiptUrl + '\n'; }
+      if ((isCod || isCham) && codFee > 0) msg += '*أجور التوصيل:* ' + formatPrice(codFee) + '\n';
+      else if ((isCod || isCham) && freeShip) msg += '*أجور التوصيل:* مجاني 🎉\n';
       msg += '\n*المنتجات:*\n';
       state.cart.forEach((i,n) => {
         msg += (n+1) + '. ' + i.name + (i.size?' - '+i.size:'') + (i.color?' - '+i.color:'') + ' × ' + i.qty + ' = ' + formatPrice(i.price*i.qty) + '\n';
@@ -2520,6 +2578,13 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     }
   });
 
+  const chamReceiptInput = $('#coChamReceipt');
+  if (chamReceiptInput) chamReceiptInput.addEventListener('change', () => {
+    const f = chamReceiptInput.files && chamReceiptInput.files[0];
+    const el = $('#coChamReceiptName');
+    if (el) el.textContent = f ? ('تم اختيار: ' + f.name) : '';
+  });
+
   // Country picker
   $('#coCountryBtn').addEventListener('click', (e) => {
     e.stopPropagation();
@@ -2542,7 +2607,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     populateDistricts(e.target.value);
   });
 
-  ['payCod','payPickup'].forEach(id => {
+  ['payCod','payPickup','payCham'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('change', updateCheckoutPaymentUI);
   });

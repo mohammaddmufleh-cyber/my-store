@@ -248,6 +248,7 @@ tr:hover td{background:#FAFBFC}
 .payment-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r);font-size:.85rem;font-weight:600}
 .payment-badge.cod{background:#FEF3C7;color:#92400E;border:1px solid #FCD34D}
 .payment-badge.pickup{background:#E0E7FF;color:#3730A3;border:1px solid #A5B4FC}
+.payment-badge.cham{background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7}
 .reviews-tabs{display:flex;gap:4px;padding:16px 24px;border-bottom:1px solid var(--border);background:#F9FAFB;overflow-x:auto}
 .reviews-tab{padding:8px 16px;border-radius:var(--r-sm);font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;border:1px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .reviews-tab:hover{color:var(--ink)}
@@ -281,6 +282,7 @@ tr:hover td{background:#FAFBFC}
 
 /* ===== PRINT STYLES ===== */
 #printLabel{display:none}
+#printInvoice{display:none}
 @page{margin:8mm}
 
 @media print {
@@ -308,7 +310,22 @@ tr:hover td{background:#FAFBFC}
   }
 
   /* Invoice */
-  body.printing-invoice > *:not(#orderDetailModal) { display: none !important; }
+  body.printing-invoice > *:not(#printInvoice) { display: none !important; }
+  #printInvoice {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #printInvoice table { width: 100%; border-collapse: collapse; }
+  #printInvoice th, #printInvoice td { border: 1px solid #9CA3AF; padding: 6px 8px; font-size: 10.5pt; }
+  #printInvoice th { background: #F3F4F6 !important; }
+  #printInvoice thead { display: table-header-group; }
+  #printInvoice tr, #printInvoice .inv-keep { page-break-inside: avoid; }
   body.printing-invoice #orderDetailModal {
     display: block !important;
     position: static !important;
@@ -367,6 +384,7 @@ tr:hover td{background:#FAFBFC}
 
 <div id="adminMaintBanner">⚠️ المتجر في وضع الصيانة — الزبائن لا يستطيعون الطلب حالياً</div>
 <div id="printLabel"></div>
+<div id="printInvoice"></div>
 
 <div id="loginScreen">
   <div class="login-card">
@@ -539,7 +557,7 @@ tr:hover td{background:#FAFBFC}
         <div class="filters-row">
           <div class="search-input-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="ordersSearch" placeholder="ابحث برقم الطلب، الاسم، الهاتف..."></div>
           <select id="ordersStatusFilter"><option value="">كل الحالات</option><option value="pending">قيد المراجعة</option><option value="confirmed">تم التأكيد</option><option value="shipped">تم الشحن</option><option value="delivered">تم التسليم</option><option value="cancelled">ملغى</option></select>
-          <select id="ordersPaymentFilter"><option value="">كل طرق الدفع</option><option value="cod">الدفع عند الاستلام</option><option value="pickup">استلام شخصي</option></select>
+          <select id="ordersPaymentFilter"><option value="">كل طرق الدفع</option><option value="cod">الدفع عند الاستلام</option><option value="cham_cash">شام كاش</option><option value="pickup">استلام شخصي</option></select>
         </div>
         <div class="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>الاسم</th><th>الهاتف</th><th>الدفع</th><th>الإجمالي</th><th>الحالة</th><th style="width:130px;text-align:left">الإجراءات</th></tr></thead><tbody id="ordersTableBody"><tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted)">جارٍ التحميل...</td></tr></tbody></table></div>
         <div class="pagination" id="ordersPagination" style="display:none"><div id="ordersPaginationInfo">—</div><div class="pagination-btns" id="ordersPaginationBtns"></div></div>
@@ -673,6 +691,15 @@ tr:hover td{background:#FAFBFC}
               <div class="form-field full"><label class="form-label">عنوان الاستلام</label><input type="text" class="form-input" id="setPickupAddress" placeholder="مثال: دمشق، شارع الحمرا..."></div>
               <div class="form-field"><label class="form-label">رقم الاتصال عند الاستلام</label><input type="text" class="form-input" id="setPickupPhone" placeholder="+963..." style="direction:ltr;text-align:right"></div>
               <div class="form-field"><label class="form-label">ساعات العمل</label><input type="text" class="form-input" id="setPickupHours" placeholder="مثال: 9 صباحاً - 8 مساءً"></div>
+            </div>
+            <div class="switch-row" style="margin-top:8px">
+              <div class="switch-info"><div class="switch-title">شام كاش</div><div class="switch-desc">تحويل مسبق إلى محفظتك، مع رقم العملية وصورة الإشعار</div></div>
+              <label class="switch"><input type="checkbox" id="setEnableCham"><span class="switch-slider"></span></label>
+            </div>
+            <div class="form-grid">
+              <div class="form-field"><label class="form-label">رقم محفظة شام كاش</label><input type="text" class="form-input" id="setChamNumber" placeholder="مثال: 0991234567" style="direction:ltr;text-align:right"></div>
+              <div class="form-field"><label class="form-label">اسم صاحب المحفظة</label><input type="text" class="form-input" id="setChamName" placeholder="الاسم كما يظهر في التطبيق"></div>
+              <div class="form-field full"><label class="form-label">تعليمات إضافية (اختياري)</label><input type="text" class="form-input" id="setChamNote" placeholder="مثال: أرسل صورة الإشعار بعد التحويل"></div>
             </div>
           </div>
 
@@ -1017,8 +1044,8 @@ tr:hover td{background:#FAFBFC}
   function openProductInStore(id){const url=getProductUrl(id);const w=window.open(url,'_blank','noopener,noreferrer');if(!w)window.location.href=url}
   function getStatusLabel(s){const m={pending:'قيد المراجعة',confirmed:'تم التأكيد',shipped:'تم الشحن',delivered:'تم التسليم',cancelled:'ملغى'};return m[s]||s}
   function getStatusBadgeClass(s){const m={pending:'badge-warning',confirmed:'badge-info',shipped:'badge-purple',delivered:'badge-success',cancelled:'badge-danger'};return m[s]||'badge-gray'}
-  function getPaymentLabel(p){return p==='pickup'?'استلام شخصي':'دفع عند الاستلام'}
-  function getPaymentBadgeClass(p){return p==='pickup'?'pickup':'cod'}
+  function getPaymentLabel(p){if(p==='pickup')return 'استلام شخصي';if(p==='cham_cash')return 'شام كاش';return 'دفع عند الاستلام'}
+  function getPaymentBadgeClass(p){return p==='pickup'?'pickup':(p==='cham_cash'?'cham':'cod')}
 
   function openLightbox(url){if(!url)return;$('#lightboxImg').src=url;$('#imageLightbox').classList.add('show');document.body.style.overflow='hidden'}
   function closeLightbox(){$('#imageLightbox').classList.remove('show');$('#lightboxImg').src='';document.body.style.overflow=''}
@@ -1067,7 +1094,9 @@ tr:hover td{background:#FAFBFC}
     if (!rows || !rows.length) { toast('لا توجد بيانات للتصدير', 'error'); return; }
     const esc = (val) => {
       if (val === null || val === undefined) return '';
-      const s = String(val).replace(/"/g, '""');
+      let s = String(val);
+      if (typeof val === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      s = s.replace(/"/g, '""');
       return /[",\n\r]/.test(s) ? '"' + s + '"' : s;
     };
     const lines = [];
@@ -1098,7 +1127,7 @@ tr:hover td{background:#FAFBFC}
         o.order_number || '', new Date(o.created_at).toLocaleString('ar-EG'), o.customer_name || '',
         o.customer_phone ? ((o.country_code || '') + ' ' + o.customer_phone) : '',
         o.city || '', o.district || '', o.customer_address || '',
-        o.payment_method === 'pickup' ? 'استلام شخصي' : 'كاش عند التوصيل',
+        o.payment_method === 'pickup' ? 'استلام شخصي' : (o.payment_method === 'cham_cash' ? 'شام كاش' : 'كاش عند التوصيل'),
         Number(o.total || 0), getStatusLabel(o.status)
       ]);
       exportToCSV('orders-' + new Date().toISOString().slice(0,10) + '.csv', rows, headers);
@@ -1205,10 +1234,36 @@ tr:hover td{background:#FAFBFC}
     if(!email||!password)return;
     const btn=$('#loginBtn');btn.disabled=true;btn.textContent='جارٍ الدخول...';
     try{
+      // فحص القفل قبل المحاولة
+      try{
+        const {data:locked}=await sb.rpc('is_admin_locked',{p_email:email});
+        if(locked===true){
+          showLoginError('هذا الحساب مقفل بعد 3 محاولات خاطئة. تواصل مع المالك لإعادة تفعيله.');
+          return;
+        }
+      }catch(e){ console.warn('lock check unavailable', e); }
+
       const {data,error}=await sb.auth.signInWithPassword({email,password});
-      if(error){showLoginError(error.message==='Invalid login credentials'?'البريد أو كلمة المرور غير صحيحة':error.message);return}
+      if(error){
+        const isCredentialError = (error.message==='Invalid login credentials') || (error.status===400);
+        if (isCredentialError) {
+          try{
+            const {data:res}=await sb.rpc('record_admin_login_failure',{p_email:email});
+            if(res && res.locked===true){
+              showLoginError('تم إيقاف الحساب بعد 3 محاولات خاطئة. تواصل مع المالك لإعادة تفعيله.');
+              return;
+            }
+            if(res && Number(res.count)>=2){
+              showLoginError('البريد أو كلمة المرور غير صحيحة. تحذير: محاولة واحدة متبقية قبل إيقاف الحساب.');
+              return;
+            }
+          }catch(err){ console.warn('failure record unavailable', err); }
+        }
+        showLoginError(error.message==='Invalid login credentials'?'البريد أو كلمة المرور غير صحيحة':error.message);return
+      }
       const {data:isAdmin}=await sb.rpc('is_admin');
-      if(!isAdmin){await sb.auth.signOut();showLoginError('هذا الحساب ليس لديه صلاحيات الإدارة');return}
+      if(!isAdmin){await sb.auth.signOut();showLoginError('هذا الحساب مقفل أو ليس لديه صلاحيات الإدارة');return}
+      try{ await sb.rpc('reset_admin_login_failures'); }catch(err){}
       state.user=data.user;
       try{ const {data:o}=await sb.rpc('is_owner'); state.isOwner = (o === true); }catch(e){ state.isOwner=false; }
       try{
@@ -2098,7 +2153,8 @@ tr:hover td{background:#FAFBFC}
     const pm=order.payment_method||'cod';
     const deliveryFeeHtml=pm==='cod'&&Number(order.delivery_fee)>0?`<div class="order-delivery-row"><span>🚚 أجور التوصيل</span><span>${fmtPrice(order.delivery_fee)}</span></div>`:'';
     const pmBadgeHtml=`<div style="margin-bottom:12px"><span class="payment-badge ${getPaymentBadgeClass(pm)}" style="font-size:.95rem;padding:8px 14px">${getPaymentLabel(pm)}</span></div>`;
-    body.innerHTML=`<div class="order-detail-grid"><div class="order-detail-header"><div><div class="order-detail-number">${escapeHtml(order.order_number)}</div><div class="order-detail-date">${fmtDate(order.created_at)}</div></div><span class="badge-pill ${getStatusBadgeClass(order.status)}">${getStatusLabel(order.status)}</span></div><div class="order-detail-info-grid"><div class="order-info-box"><h4>الاسم الكامل</h4><p>${escapeHtml(order.customer_name)}</p></div>${phoneHtml}${cityDistrict}<div class="order-info-box" style="grid-column:1/-1"><h4>العنوان التفصيلي</h4><p>${escapeHtml(order.customer_address||'—')}</p></div>${order.customer_notes?`<div class="order-info-box" style="grid-column:1/-1"><h4>ملاحظات</h4><p>${escapeHtml(order.customer_notes)}</p></div>`:''}${tokenHtml}${mapHtml}</div><div>${pmBadgeHtml}<div class="form-section-title">المنتجات (${items.length})</div><div class="order-items-list">${itemsHtml||'<p style="padding:12px;color:var(--muted)">لا توجد منتجات</p>'}</div></div><div class="order-detail-total"><span>الإجمالي</span><span>${fmtPrice(order.total)}</span></div>${deliveryFeeHtml}<div><div class="form-section-title">تغيير الحالة</div><div class="order-status-select"><select id="orderStatusSelect"><option value="pending" ${order.status==='pending'?'selected':''}>قيد المراجعة</option><option value="confirmed" ${order.status==='confirmed'?'selected':''}>تم التأكيد</option><option value="shipped" ${order.status==='shipped'?'selected':''}>تم الشحن</option><option value="delivered" ${order.status==='delivered'?'selected':''}>تم التسليم</option><option value="cancelled" ${order.status==='cancelled'?'selected':''}>ملغى</option></select></div></div></div>`;
+    const chamHtml = (pm==='cham_cash') ? `<div class="order-info-box" style="grid-column:1/-1;border:1px solid #6EE7B7;background:#F0FDF4"><h4>شام كاش — إثبات التحويل</h4><p>رقم العملية: <strong style="direction:ltr;display:inline-block">${escapeHtml(order.payment_reference||'—')}</strong></p>${order.payment_receipt_url?`<p style="margin-top:6px"><a href="${escapeHtml(order.payment_receipt_url)}" target="_blank" rel="noopener noreferrer" style="color:#065F46;font-weight:700">📎 عرض صورة الإشعار</a></p>`:'<p style="margin-top:6px;color:var(--danger);font-weight:600">لا توجد صورة إشعار</p>'}</div>` : '';
+    body.innerHTML=`<div class="order-detail-grid"><div class="order-detail-header"><div><div class="order-detail-number">${escapeHtml(order.order_number)}</div><div class="order-detail-date">${fmtDate(order.created_at)}</div></div><span class="badge-pill ${getStatusBadgeClass(order.status)}">${getStatusLabel(order.status)}</span></div><div class="order-detail-info-grid"><div class="order-info-box"><h4>الاسم الكامل</h4><p>${escapeHtml(order.customer_name)}</p></div>${phoneHtml}${cityDistrict}<div class="order-info-box" style="grid-column:1/-1"><h4>العنوان التفصيلي</h4><p>${escapeHtml(order.customer_address||'—')}</p></div>${order.customer_notes?`<div class="order-info-box" style="grid-column:1/-1"><h4>ملاحظات</h4><p>${escapeHtml(order.customer_notes)}</p></div>`:''}${tokenHtml}${mapHtml}${chamHtml}</div><div>${pmBadgeHtml}<div class="form-section-title">المنتجات (${items.length})</div><div class="order-items-list">${itemsHtml||'<p style="padding:12px;color:var(--muted)">لا توجد منتجات</p>'}</div></div><div class="order-detail-total"><span>الإجمالي</span><span>${fmtPrice(order.total)}</span></div>${deliveryFeeHtml}<div><div class="form-section-title">تغيير الحالة</div><div class="order-status-select"><select id="orderStatusSelect"><option value="pending" ${order.status==='pending'?'selected':''}>قيد المراجعة</option><option value="confirmed" ${order.status==='confirmed'?'selected':''}>تم التأكيد</option><option value="shipped" ${order.status==='shipped'?'selected':''}>تم الشحن</option><option value="delivered" ${order.status==='delivered'?'selected':''}>تم التسليم</option><option value="cancelled" ${order.status==='cancelled'?'selected':''}>ملغى</option></select></div></div></div>`;
 
     // --- تجهيز بيانات الملصق ---
     const labelEl = document.getElementById('printLabel');
@@ -2126,6 +2182,10 @@ tr:hover td{background:#FAFBFC}
     }
     // --- نهاية تجهيز الملصق ---
 
+    // --- تجهيز فاتورة الطباعة (حاوية مستقلة لمنع الصفحة الفارغة) ---
+    const invoiceEl = document.getElementById('printInvoice');
+    if (invoiceEl) invoiceEl.innerHTML = buildInvoiceHtml(order);
+
     const saveBtn=$('#saveOrderStatusBtn'),blockBtn=$('#blockOrderCustomerBtn');
     saveBtn.style.display='inline-flex';blockBtn.style.display=order.customer_phone?'inline-flex':'none';
     saveBtn.onclick=async()=>{
@@ -2136,6 +2196,65 @@ tr:hover td{background:#FAFBFC}
       finally{hideLoading()}
     };
     blockBtn.onclick=()=>{closeOrderDetail();openBlockCustomerModal(order.customer_phone,order.client_token,order.customer_name)};
+  }
+  function buildInvoiceHtml(order){
+    const items=Array.isArray(order.items)?order.items:[];
+    const storeName=escapeHtml((state.settings&&state.settings.store_name)||'المتجر');
+    const pm=order.payment_method||'cod';
+    const delivery=Number(order.delivery_fee)||0;
+    const subtotal=items.reduce((s,it)=>s+(Number(it.price)||0)*(Number(it.qty)||0),0);
+    const rows=items.map((it,i)=>{
+      const unit=Number(it.price)||0,qty=Number(it.qty)||0;
+      const meta=[it.size?('مقاس '+it.size):'',it.color?('لون '+it.color):''].filter(Boolean).join(' • ');
+      return '<tr>'
+        +'<td style="text-align:center;width:36px">'+(i+1)+'</td>'
+        +'<td>'+escapeHtml(it.name||'')+(meta?'<div style="font-size:9.5pt;color:#4B5563">'+escapeHtml(meta)+'</div>':'')+'</td>'
+        +'<td style="text-align:center;width:60px">'+qty+'</td>'
+        +'<td style="text-align:center;width:110px">'+fmtPrice(unit)+'</td>'
+        +'<td style="text-align:center;width:120px;font-weight:700">'+fmtPrice(unit*qty)+'</td>'
+        +'</tr>';
+    }).join('');
+    const info=(label,value)=>'<div style="margin-bottom:6px"><span style="color:#4B5563">'+label+': </span><span style="font-weight:600">'+value+'</span></div>';
+    return '<div style="direction:rtl;font-family:Cairo,sans-serif;color:#000;padding:2mm">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1A4D3A;padding-bottom:8px;margin-bottom:14px">'
+        +'<div><div style="font-size:19pt;font-weight:700;color:#1A4D3A">'+storeName+'</div>'
+        +'<div style="font-size:10pt;color:#4B5563">فاتورة طلب</div></div>'
+        +'<div style="text-align:left;font-size:10pt;line-height:1.9">'
+          +'<div style="font-size:13pt;font-weight:700">'+escapeHtml(order.order_number||'')+'</div>'
+          +'<div>'+fmtDate(order.created_at)+'</div>'
+          +'<div>'+getPaymentLabel(pm)+'</div>'
+        +'</div>'
+      +'</div>'
+      +'<div class="inv-keep" style="display:flex;gap:24px;margin-bottom:10px;font-size:10.5pt">'
+        +'<div style="flex:1">'
+          +info('الاسم', escapeHtml(order.customer_name||'—'))
+          +info('الهاتف', escapeHtml(((order.country_code||'')+' '+(order.customer_phone||'')).trim()||'—'))
+        +'</div>'
+        +'<div style="flex:1">'
+          +info('المحافظة', escapeHtml(order.city||'—'))
+          +info('الحي', escapeHtml(order.district||'—'))
+        +'</div>'
+      +'</div>'
+      +'<div class="inv-keep" style="font-size:10.5pt;margin-bottom:12px">'
+        +info('العنوان', escapeHtml(order.customer_address||'—'))
+        +(order.customer_notes?info('ملاحظات', escapeHtml(order.customer_notes)):'')
+      +'</div>'
+      +'<table><thead><tr>'
+        +'<th style="text-align:center;width:36px">#</th>'
+        +'<th style="text-align:right">المنتج</th>'
+        +'<th style="text-align:center;width:60px">الكمية</th>'
+        +'<th style="text-align:center;width:110px">السعر</th>'
+        +'<th style="text-align:center;width:120px">الإجمالي</th>'
+      +'</tr></thead><tbody>'+rows+'</tbody></table>'
+      +'<div class="inv-keep" style="display:flex;justify-content:flex-start">'
+        +'<div style="min-width:280px;border:1px solid #9CA3AF;border-radius:6px;padding:10px 14px;font-size:11pt">'
+          +'<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>المجموع</span><span>'+fmtPrice(subtotal)+'</span></div>'
+          +(delivery>0?'<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>أجور التوصيل</span><span>'+fmtPrice(delivery)+'</span></div>':'')
+          +'<div style="display:flex;justify-content:space-between;border-top:1px solid #9CA3AF;padding-top:6px;font-weight:700;font-size:12.5pt"><span>المبلغ المطلوب</span><span>'+fmtPrice(order.total)+'</span></div>'
+        +'</div>'
+      +'</div>'
+      +'<div style="margin-top:16px;text-align:center;font-size:9.5pt;color:#4B5563">شكراً لتسوقكم معنا</div>'
+    +'</div>';
   }
   function closeOrderDetail(){$('#orderDetailModal').classList.remove('show');document.body.style.overflow='';state.orders.detail=null;$('#saveOrderStatusBtn').style.display='none';$('#blockOrderCustomerBtn').style.display='none'}
 
@@ -2230,7 +2349,13 @@ tr:hover td{background:#FAFBFC}
     try{
       const {data,error}=await sb.from('admin_users').select('*').order('role',{ascending:true}).order('created_at',{ascending:true});
       if(error)throw error;
-      state.admins.data=data||[];renderAdminsTable();
+      state.admins.data=data||[];
+      state.admins.locked={};
+      try{
+        const {data:lockedRows}=await sb.rpc('list_locked_admins');
+        (lockedRows||[]).forEach(r=>{ if(r && r.email) state.admins.locked[String(r.email).toLowerCase()]=r; });
+      }catch(e){}
+      renderAdminsTable();
     }catch(e){console.error(e);tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--danger)">تعذر التحميل</td></tr>'}
   }
   function renderAdminsTable(){
@@ -2239,6 +2364,10 @@ tr:hover td{background:#FAFBFC}
     tbody.innerHTML=state.admins.data.map(a=>{
       const isMe=a.user_id===state.user?.id,isOwnerRow=a.role==='owner';
       const isGeneral = !isOwnerRow && a.assigned_categories === null;
+      const lockRow = state.admins.locked ? state.admins.locked[String(a.email||'').toLowerCase()] : null;
+      const isLocked = !!(lockRow && lockRow.locked);
+      const lockBadge = isLocked ? '<span class="badge-pill" style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5">🔒 مقفل</span>' : '';
+      const unlockBtn = (isLocked && state.isOwner) ? '<button class="action-btn" data-unlock-admin="' + escapeHtml(a.email) + '" title="إعادة تفعيل الحساب" style="color:#065F46"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></button>' : '';
       let roleBadge;
       if(isOwnerRow) roleBadge='<span class="badge-pill badge-owner">👑 المالك</span>';
       else if(isGeneral) roleBadge='<span class="badge-pill badge-active">مدير عام</span>';
@@ -2257,10 +2386,22 @@ tr:hover td{background:#FAFBFC}
         ac = '<button class="action-btn edit" data-assign-admin="' + a.user_id + '" data-assign-email="' + escapeHtml(a.email) + '" title="تعيين الأقسام"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>' +
           '<button class="action-btn delete" data-delete-admin="' + a.user_id + '" data-admin-email="' + escapeHtml(a.email) + '" title="حذف"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>';
       }
-      return`<tr><td><span class="cell-name">${escapeHtml(a.email)}</span></td><td>${roleBadge}</td><td>${catsCell}</td><td class="cell-muted" style="font-size:.8rem">${fmtDate(a.created_at)}</td><td><div class="actions-cell">${ac}</div></td></tr>`;
+      return`<tr><td><span class="cell-name">${escapeHtml(a.email)}</span></td><td>${roleBadge}${lockBadge}</td><td>${catsCell}</td><td class="cell-muted" style="font-size:.8rem">${fmtDate(a.created_at)}</td><td><div class="actions-cell">${ac}${unlockBtn}</div></td></tr>`;
     }).join('');
     $$('[data-delete-admin]').forEach(b=>b.addEventListener('click',()=>deleteAdmin(b.dataset.deleteAdmin,b.dataset.adminEmail)));
     $$('[data-assign-admin]').forEach(b=>b.addEventListener('click',()=>openAssignCatsModal(b.dataset.assignAdmin, b.dataset.assignEmail)));
+    $$('[data-unlock-admin]').forEach(b=>b.addEventListener('click',()=>unlockAdmin(b.dataset.unlockAdmin)));
+  }
+  async function unlockAdmin(email){
+    if(!state.isOwner){toast('إعادة التفعيل للمالك فقط','error');return}
+    showLoading();
+    try{
+      const {error}=await sb.rpc('unlock_admin',{p_email:email});
+      if(error)throw error;
+      toast('تمت إعادة تفعيل الحساب ✓');
+      await loadAdmins();
+    }catch(e){console.error(e);toast('تعذر: '+(e.message||''),'error')}
+    finally{hideLoading()}
   }
   async function deleteAdmin(userId,email){
     if(!confirm(`حذف المدير "${email}"؟`))return;
@@ -2488,6 +2629,10 @@ tr:hover td{background:#FAFBFC}
       $('#setPickupAddress').value=data.pickup_address_text||'';
       $('#setPickupPhone').value=data.pickup_phone||'';
       $('#setPickupHours').value=data.pickup_working_hours||'';
+      $('#setEnableCham').checked=data.enable_cham_cash===true;
+      $('#setChamNumber').value=data.cham_cash_number||'';
+      $('#setChamName').value=data.cham_cash_name||'';
+      $('#setChamNote').value=data.cham_cash_note||'';
       $('#setEnableMap').checked=data.enable_map_picker!==false;
       $('#setContactWhatsappEnabled').checked=data.contact_whatsapp_enabled===true;
       $('#setContactWhatsappNumber').value=data.contact_whatsapp_number||'';
@@ -2517,6 +2662,10 @@ tr:hover td{background:#FAFBFC}
       pickup_address_text:$('#setPickupAddress').value.trim()||null,
       pickup_phone:$('#setPickupPhone').value.trim()||null,
       pickup_working_hours:$('#setPickupHours').value.trim()||null,
+      enable_cham_cash:$('#setEnableCham').checked,
+      cham_cash_number:$('#setChamNumber').value.trim()||null,
+      cham_cash_name:$('#setChamName').value.trim()||null,
+      cham_cash_note:$('#setChamNote').value.trim()||null,
       enable_map_picker:$('#setEnableMap').checked,
       contact_whatsapp_enabled:$('#setContactWhatsappEnabled').checked,
       contact_whatsapp_number:$('#setContactWhatsappNumber').value.replace(/\D/g,'')||null,
