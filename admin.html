@@ -701,6 +701,14 @@ tr:hover td{background:#FAFBFC}
               <div class="form-field"><label class="form-label">اسم صاحب المحفظة</label><input type="text" class="form-input" id="setChamName" placeholder="الاسم كما يظهر في التطبيق"></div>
               <div class="form-field full"><label class="form-label">تعليمات إضافية (اختياري)</label><input type="text" class="form-input" id="setChamNote" placeholder="مثال: أرسل صورة الإشعار بعد التحويل"></div>
             </div>
+            <div class="switch-row" style="margin-top:6px">
+              <div class="switch-info"><div class="switch-title">إجبار رقم عملية التحويل</div><div class="switch-desc">إن أُغلق، يستطيع الزبون إرسال الطلب دون إدخال رقم العملية</div></div>
+              <label class="switch"><input type="checkbox" id="setChamReqRef"><span class="switch-slider"></span></label>
+            </div>
+            <div class="switch-row">
+              <div class="switch-info"><div class="switch-title">إجبار صورة إشعار التحويل</div><div class="switch-desc">إن أُغلق، يستطيع الزبون إرسال الطلب دون رفع صورة</div></div>
+              <label class="switch"><input type="checkbox" id="setChamReqReceipt"><span class="switch-slider"></span></label>
+            </div>
           </div>
 
           <div class="form-section">
@@ -801,6 +809,15 @@ tr:hover td{background:#FAFBFC}
         <label class="form-label">رقم واتساب مخصص (اختياري)</label>
         <input type="text" class="form-input" id="catWhatsappInput" placeholder="963912345678" style="direction:ltr;text-align:right;font-family:monospace" maxlength="20">
         <p class="form-hint">بدون + أو مسافات. إذا تُرك فارغاً، تُستخدم الأرقام العامة</p>
+      </div>
+      <div class="form-field" style="margin-top:12px">
+        <label class="form-label">رقم محفظة شام كاش لهذا القسم (اختياري)</label>
+        <input type="text" class="form-input" id="catChamNumberInput" placeholder="0991234567" style="direction:ltr;text-align:right;font-family:monospace" maxlength="30">
+        <p class="form-hint">إن تُرك فارغاً، تُستخدم محفظة المتجر العامة</p>
+      </div>
+      <div class="form-field" style="margin-top:12px">
+        <label class="form-label">اسم صاحب المحفظة</label>
+        <input type="text" class="form-input" id="catChamNameInput" placeholder="الاسم كما يظهر في تطبيق شام كاش" maxlength="60">
       </div>
     </div>
     <div class="modal-footer"><button class="btn btn-ghost" id="cancelCategoryBtn">إلغاء</button><button class="btn btn-primary" id="confirmCategoryBtn">حفظ</button></div>
@@ -1692,11 +1709,15 @@ tr:hover td{background:#FAFBFC}
       $('#catNameInput').value = cat.name || '';
       $('#catImageInput').value = cat.image || '';
       $('#catWhatsappInput').value = cat.whatsapp || '';
+      $('#catChamNumberInput').value = cat.cham_number || '';
+      $('#catChamNameInput').value = cat.cham_name || '';
       updateCatImagePreview(cat.image || '');
     } else {
       $('#catNameInput').value = '';
       $('#catImageInput').value = '';
       $('#catWhatsappInput').value = '';
+      $('#catChamNumberInput').value = '';
+      $('#catChamNameInput').value = '';
       updateCatImagePreview('');
     }
     $('#categoryModal').classList.add('show');
@@ -1744,6 +1765,8 @@ tr:hover td{background:#FAFBFC}
     const name = $('#catNameInput').value.trim();
     const image = (state.categoryForm.uploadedImageUrl || $('#catImageInput').value.trim() || '');
     const whatsappRaw = $('#catWhatsappInput').value.trim();
+    const chamNumber = $('#catChamNumberInput').value.trim();
+    const chamName = $('#catChamNameInput').value.trim();
     const whatsapp = whatsappRaw ? whatsappRaw.replace(/\D/g, '') : '';
     if (!name) { toast('اسم القسم مطلوب','error'); return; }
     if (whatsapp && (whatsapp.length < 8 || whatsapp.length > 15)) { toast('رقم واتساب غير صالح (8-15 رقماً)','error'); return; }
@@ -1751,8 +1774,8 @@ tr:hover td{background:#FAFBFC}
     const exists = state.categories.some((c, i) => c.name === name && i !== state.categoryForm.editingIndex);
     if (exists) { toast('هذا الاسم موجود بالفعل','error'); return; }
     const newCats = [...state.categories];
-    if (isEdit) { newCats[state.categoryForm.editingIndex] = { name, image: image || '', whatsapp: whatsapp || '' }; }
-    else { newCats.push({ name, image: image || '', whatsapp: whatsapp || '' }); }
+    if (isEdit) { newCats[state.categoryForm.editingIndex] = { name, image: image || '', whatsapp: whatsapp || '', cham_number: chamNumber || '', cham_name: chamName || '' }; }
+    else { newCats.push({ name, image: image || '', whatsapp: whatsapp || '', cham_number: chamNumber || '', cham_name: chamName || '' }); }
     showLoading();
     try {
       const { error } = await sb.rpc('update_store_settings', { payload: { categories: newCats } });
@@ -2633,6 +2656,8 @@ tr:hover td{background:#FAFBFC}
       $('#setChamNumber').value=data.cham_cash_number||'';
       $('#setChamName').value=data.cham_cash_name||'';
       $('#setChamNote').value=data.cham_cash_note||'';
+      $('#setChamReqRef').checked=data.cham_require_reference!==false;
+      $('#setChamReqReceipt').checked=data.cham_require_receipt!==false;
       $('#setEnableMap').checked=data.enable_map_picker!==false;
       $('#setContactWhatsappEnabled').checked=data.contact_whatsapp_enabled===true;
       $('#setContactWhatsappNumber').value=data.contact_whatsapp_number||'';
@@ -2685,6 +2710,10 @@ tr:hover td{background:#FAFBFC}
     try{
       const {data:result, error} = await sb.rpc('update_store_settings', { payload });
       if(error) throw error;
+      try{
+        const {error:chamErr} = await sb.rpc('set_cham_requirements', { p_reference:$('#setChamReqRef').checked, p_receipt:$('#setChamReqReceipt').checked });
+        if(chamErr) console.warn('cham requirements not saved', chamErr);
+      }catch(e){ console.warn('cham requirements not saved', e); }
       state.settings = { ...state.settings, ...payload };
       toast('تم حفظ الإعدادات ✓');
     }
@@ -3086,8 +3115,16 @@ tr:hover td{background:#FAFBFC}
   const printBtn = document.getElementById('printInvoiceBtn');
   if (printBtn) printBtn.addEventListener('click', () => {
     document.body.classList.add('printing-invoice');
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      document.body.classList.remove('printing-invoice');
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    setTimeout(cleanup, 15000);
     window.print();
-    setTimeout(() => document.body.classList.remove('printing-invoice'), 500);
   });
   
   const printLabelBtn = document.getElementById('printLabelBtn');
@@ -3095,11 +3132,17 @@ tr:hover td{background:#FAFBFC}
     document.body.classList.add('printing-label');
     const oldTitle = document.title;
     document.title = ' ';
-    window.print();
-    setTimeout(() => {
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
       document.body.classList.remove('printing-label');
       document.title = oldTitle;
-    }, 500);
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    setTimeout(cleanup, 15000);
+    window.print();
   });
 
   $('#closeBlockModalBtn').addEventListener('click',closeBlockCustomerModal);

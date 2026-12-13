@@ -689,11 +689,15 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
             <div>حوّل المبلغ إلى المحفظة: <strong id="chamNumber" style="direction:ltr;display:inline-block">—</strong></div>
             <div>الاسم: <strong id="chamName">—</strong></div>
             <div id="chamNote" style="margin-top:4px"></div>
-            <div style="margin-top:10px;font-weight:600">رقم عملية التحويل *</div>
-            <input type="text" id="coChamRef" class="co-field" style="margin-top:4px" placeholder="رقم عملية التحويل كما ظهر في الإشعار" maxlength="60" dir="ltr">
-            <div style="margin-top:10px;font-weight:600">صورة إشعار التحويل *</div>
-            <input type="file" id="coChamReceipt" accept="image/png,image/jpeg,image/webp" style="margin-top:4px;font-size:.8rem">
-            <div id="coChamReceiptName" style="font-size:.75rem;color:var(--muted);margin-top:4px"></div>
+            <div id="chamRefWrap" style="margin-top:10px">
+              <div style="font-weight:600" id="chamRefLabel">رقم عملية التحويل *</div>
+              <input type="text" id="coChamRef" class="co-field" style="margin-top:4px" placeholder="رقم عملية التحويل كما ظهر في الإشعار" maxlength="60" dir="ltr">
+            </div>
+            <div id="chamRecWrap" style="margin-top:10px">
+              <div style="font-weight:600" id="chamRecLabel">صورة إشعار التحويل *</div>
+              <input type="file" id="coChamReceipt" accept="image/png,image/jpeg,image/webp" style="margin-top:4px;font-size:.8rem">
+              <div id="coChamReceiptName" style="font-size:.75rem;color:var(--muted);margin-top:4px"></div>
+            </div>
           </div>
         </div>
 
@@ -1526,7 +1530,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     const ex = state.cart.find(i => i.key === key);
     const img = safeImageUrl(p.images, '');
     if (ex) ex.qty += 1;
-    else state.cart.push({ key, id:p.id, name:p.name, price:Number(p.price), image:img, size:opts.size||'', color:opts.color||'', qty:1 });
+    else state.cart.push({ key, id:p.id, name:p.name, price:Number(p.price), image:img, size:opts.size||'', color:opts.color||'', qty:1, category:p.category||'' });
     saveCart(); updateBadges(); toast('أُضيف إلى السلة');
   }
   function saveCart() { localStorage.setItem('cart', JSON.stringify(state.cart)); renderCart(); }
@@ -2016,6 +2020,28 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
       list.map(d => '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>').join('');
   }
 
+  function resolveChamWallet() {
+    const s = state.settings || {};
+    const cats = Array.isArray(s.categories) ? s.categories : [];
+    const totals = {};
+    (state.cart || []).forEach(it => {
+      let catName = it.category || '';
+      if (!catName) {
+        const p = (state.products || []).find(x => x.id === it.id);
+        if (p) catName = p.category || '';
+      }
+      if (!catName) return;
+      totals[catName] = (totals[catName] || 0) + (Number(it.price) || 0) * (Number(it.qty) || 0);
+    });
+    let bestCat = null, bestVal = -1;
+    Object.keys(totals).forEach(k => { if (totals[k] > bestVal) { bestVal = totals[k]; bestCat = k; } });
+    const catObj = bestCat ? cats.find(c => c && c.name === bestCat) : null;
+    if (catObj && catObj.cham_number) {
+      return { number: catObj.cham_number, name: catObj.cham_name || '', note: s.cham_cash_note || '' };
+    }
+    return { number: s.cham_cash_number || '', name: s.cham_cash_name || '', note: s.cham_cash_note || '' };
+  }
+
   function applyCheckoutSettings() {
     const s = state.settings || {};
 
@@ -2048,10 +2074,18 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
     else if (chamEnabled && payCham) payCham.checked = true;
     else if (pickupEnabled && payPickup) payPickup.checked = true;
 
-    if ($('#chamNumber')) $('#chamNumber').textContent = s.cham_cash_number || '—';
-    if ($('#chamName')) $('#chamName').textContent = s.cham_cash_name || '—';
+    const wallet = resolveChamWallet();
+    if ($('#chamNumber')) $('#chamNumber').textContent = wallet.number || '—';
+    if ($('#chamName')) $('#chamName').textContent = wallet.name || '—';
     const chamNoteEl = $('#chamNote');
-    if (chamNoteEl) { chamNoteEl.textContent = s.cham_cash_note || ''; chamNoteEl.style.display = s.cham_cash_note ? 'block' : 'none'; }
+    if (chamNoteEl) { chamNoteEl.textContent = wallet.note || ''; chamNoteEl.style.display = wallet.note ? 'block' : 'none'; }
+
+    const reqRef = s.cham_require_reference !== false;
+    const reqRec = s.cham_require_receipt !== false;
+    if ($('#chamRefWrap')) $('#chamRefWrap').style.display = reqRef ? '' : 'none';
+    if ($('#chamRecWrap')) $('#chamRecWrap').style.display = reqRec ? '' : 'none';
+    if ($('#chamRefLabel')) $('#chamRefLabel').textContent = reqRef ? 'رقم عملية التحويل *' : 'رقم عملية التحويل (اختياري)';
+    if ($('#chamRecLabel')) $('#chamRecLabel').textContent = reqRec ? 'صورة إشعار التحويل *' : 'صورة إشعار التحويل (اختياري)';
 
     const codFee = Number(s.cod_delivery_fee || 0);
     const codFeeLabel = $('#codFeeLabel');
@@ -2339,11 +2373,14 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
 
     let chamReference = null, chamReceiptUrl = null, chamFile = null;
     if (isCham) {
+      const reqRef = s.cham_require_reference !== false;
+      const reqRec = s.cham_require_receipt !== false;
       chamReference = ($('#coChamRef') ? $('#coChamRef').value : '').trim();
-      if (!chamReference) { toast('أدخل رقم عملية التحويل','error'); return; }
+      if (reqRef && !chamReference) { toast('أدخل رقم عملية التحويل','error'); return; }
+      if (!chamReference) chamReference = null;
       chamFile = $('#coChamReceipt') && $('#coChamReceipt').files ? $('#coChamReceipt').files[0] : null;
-      if (!chamFile) { toast('أرفق صورة إشعار التحويل','error'); return; }
-      if (chamFile.size > 5 * 1024 * 1024) { toast('حجم الصورة أكبر من 5 ميغابايت','error'); return; }
+      if (reqRec && !chamFile) { toast('أرفق صورة إشعار التحويل','error'); return; }
+      if (chamFile && chamFile.size > 5 * 1024 * 1024) { toast('حجم الصورة أكبر من 5 ميغابايت','error'); return; }
     }
 
     const codFeeRaw = (isCod || isCham) ? Number(s.cod_delivery_fee || 0) : 0;
@@ -2365,7 +2402,7 @@ select.co-field{appearance:none;-webkit-appearance:none;-moz-appearance:none;bac
       if (allowed === false) { toast('لقد وصلت للحد الأقصى من الطلبات. حاول مجددًا بعد ساعة.','error'); return; }
     } catch(e) { console.warn('Rate check failed:', e); }
 
-    if (isCham) {
+    if (isCham && chamFile) {
       try {
         const ext = (chamFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
         const path = clientToken + '/' + Date.now() + '.' + ext;
